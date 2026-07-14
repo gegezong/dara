@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments
+.env
+.venv/
+venv/
+env/
+
+# Build files
+build/
+dist/
+*.o
+*.a
+
+# Editors
+.vscode/
+.idea/
+
+# Logs and caches
+*.log
+cache/
+tmp/
+wandb/
+runs/
+
+# Experiment outputs
+output/
+outputs/
+results/
+logs/
+
+# 权重文件
+checkpoints/
+sam/
+
+# Datasets and large assets
+data/
+dataset/

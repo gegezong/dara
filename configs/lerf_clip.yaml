@@ -1,0 +1,5 @@
+dst_dir: logs/lerf
+feature:
+  name: predictors.clip.CLIPDataset
+normalize: True
+apply_pca: True
