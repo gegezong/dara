@@ -52,6 +52,16 @@ class LUDVIGCLIP(LUDVIGBase):
             self.sam_model = load_sam(self.config.sam_ckpt)
         self.use_sam = not args.no_sam and self.sam_model is not None
         self.use_diffusion = not args.no_diffusion and self.config.get("diffusion_cfg", None) is not None
+        self.eval_3d = cfg.eval_3d
+        if self.eval_3d and self.use_sam:
+            raise ValueError(
+                "--eval_3d implements the Table 4 3D object-selection protocol and "
+                "must be run without SAM. Use the lerf_eval config, not lerf_eval_sam."
+            )
+        if self.eval_3d and not self.use_diffusion:
+            raise ValueError(
+                "--eval_3d requires graph diffusion. Do not combine it with --no_diffusion."
+            )
         self.graph_diffusion = None
         self.relev = self.compute_relevancies()
         self.n_runs = cfg.n_runs
@@ -79,6 +89,7 @@ class LUDVIGCLIP(LUDVIGBase):
         return self.evaluate_lerf(
             use_sam=self.use_sam,
             save_seg=save,
+            eval_3d=self.eval_3d,
             **self.config.get("evaluation_diffusion", dict()),
         )
 
@@ -100,6 +111,61 @@ class LUDVIGCLIP(LUDVIGBase):
             f"Total time for graph initialization + graph diffusion: {round(time()-t0)} seconds."
         )
         self.visualize_regularizer()
+
+    def binarize_3d_relevancies(self, relevancies, thres="otsu", cutoff=0.0):
+        """Binarize per-Gaussian relevancies before rendering.
+
+        This implements the pre-render binarization step used by the LERF
+        3D object-selection protocol described in the LUDVIG paper.
+
+        Args:
+            relevancies (torch.Tensor): Per-query, per-Gaussian scores of shape
+                (P, N), with P text prompts and N Gaussians.
+            thres (str): Automatic thresholding method ("otsu", "li", or "yen").
+            cutoff (float): Rough normalized cutoff applied before automatic
+                thresholding. For the no-SAM diffusion setting used by the
+                paper, this is 0.
+
+        Returns:
+            torch.Tensor: Binary per-Gaussian masks of shape (P, N), stored
+                with the same dtype/device as ``relevancies``.
+        """
+        method = dict(
+            otsu=filters.threshold_otsu,
+            li=filters.threshold_li,
+            yen=filters.threshold_yen,
+        )[thres]
+
+        binary_relevancies = torch.zeros_like(relevancies)
+
+        for k, prompt in enumerate(self.prompts):
+            rel = relevancies[k]
+            max_rel = rel.max()
+
+            if max_rel.item() <= 0:
+                print(f"[3D eval] {prompt}: no positive relevancy; selecting 0 Gaussians.")
+                continue
+
+            valid = (rel / max_rel) > cutoff
+            values = rel[valid].detach().cpu().numpy()
+
+            if values.size == 0:
+                print(f"[3D eval] {prompt}: no values above cutoff; selecting 0 Gaussians.")
+                continue
+
+            threshold = method(values)
+            mask_3d = rel > threshold
+            binary_relevancies[k] = mask_3d.to(relevancies.dtype)
+
+            selected = int(mask_3d.sum().item())
+            total = mask_3d.numel()
+            ratio = 100.0 * selected / total
+            print(
+                f"[3D eval] {prompt}: threshold={float(threshold):.6f}, "
+                f"selected={selected}/{total} Gaussians ({ratio:.3f}%)."
+            )
+
+        return binary_relevancies
 
     def visualize_regularizer(self):
         """Save a visualization of the graph diffusion regularization term."""
@@ -180,17 +246,33 @@ class LUDVIGCLIP(LUDVIGBase):
         save_loc=False,
         save_seg=False,
         use_sam=False,
+        eval_3d=False,
         **kwargs,
     ):
-        """Evaluate on each test image in LERF."""
+        """Evaluate on each test image in LERF.
+
+        When ``eval_3d`` is enabled, the diffused per-Gaussian relevancies are
+        automatically thresholded in 3D before rendering. The existing 2D
+        thresholding in ``evaluate_relevancy`` is then applied after rendering.
+        """
         ious = []
         acc_num = 0
         coverage = []
         self.skipped = []
         t0 = time()
+
+        relevancies_to_render = self.relev
+        if eval_3d:
+            print("\n========== LERF 3D object-selection protocol ==========")
+            relevancies_to_render = self.binarize_3d_relevancies(
+                self.relev,
+                thres=kwargs.get("thres", "otsu"),
+                cutoff=0.0,
+            )
+
         for ev in self.gt_ann.keys():
             camera = next(cam for cam in self.colmap_cameras if cam.image_name == ev)
-            rel = self.render(self.relev.T, camera)
+            rel = self.render(relevancies_to_render.T, camera)
             img = image_from_path(os.path.join(self.colmap_dir, "images"), ev)
             if use_sam:
                 img_arr = np.asarray(to_pil_image(img.cpu()))
@@ -201,7 +283,12 @@ class LUDVIGCLIP(LUDVIGBase):
                 logdir_loc = os.path.join(self.logdir, "localization", ev)
                 os.makedirs(logdir_loc, exist_ok=True)
             if save_seg:
-                name = "masks" + "_diffusion" * self.use_diffusion + "_sam" * self.use_sam
+                name = (
+                    "masks"
+                    + "_diffusion" * self.use_diffusion
+                    + "_sam" * self.use_sam
+                    + "_3d" * eval_3d
+                )
                 logdir_seg = os.path.join(self.logdir, name, ev)
                 os.makedirs(os.path.join(logdir_seg, "comp"), exist_ok=True)
                 os.makedirs(os.path.join(logdir_seg, "ground_truth"), exist_ok=True)
@@ -357,7 +444,12 @@ class LUDVIGCLIP(LUDVIGBase):
 
     def evaluate(self):
         """Evaluate on LERF with and without graph diffusion, averaged over multiple runs when using SAM."""
-        dst_file = "iou_sam.txt" if self.use_sam else "iou.txt"
+        if self.eval_3d:
+            dst_file = "iou_3d.txt"
+        elif self.use_sam:
+            dst_file = "iou_sam.txt"
+        else:
+            dst_file = "iou.txt"
         dstf = open(os.path.join(self.logdir, dst_file), "w")
 
         if self.use_sam:
@@ -405,7 +497,10 @@ class LUDVIGCLIP(LUDVIGBase):
                 msg = f"IoU diffusion ({self.n_runs} indep. runs): {iou_diffusion} - Mean: {avg_iou}"
             else:
                 iou_diffusion = round(self.evaluate_diffusion()[0], 1)
-                msg = f"IoU diffusion: {iou_diffusion}"
+                if self.eval_3d:
+                    msg = f"IoU diffusion (3D protocol): {iou_diffusion}"
+                else:
+                    msg = f"IoU diffusion: {iou_diffusion}"
             print(msg + "\n")
             dstf.write(msg + "\n")
         dstf.close()
@@ -424,6 +519,12 @@ if __name__ == "__main__":
     parser.add_argument("--load_ply", type=str)  #
     parser.add_argument("--no_sam", action="store_true")  #
     parser.add_argument("--no_diffusion", action="store_true")  #
+    parser.add_argument(
+        "--eval_3d",
+        action="store_true",
+        help="Evaluate the Table 4 3D object-selection protocol: binarize diffused "
+        "per-Gaussian relevancies before rendering, then threshold again in 2D.",
+    )
     parser.add_argument("--tag", type=str)  #
     parser.add_argument("--n_runs", type=int, default=3)  #
     parser.add_argument("--no_saving", action="store_true")  #

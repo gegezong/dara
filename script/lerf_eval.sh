@@ -13,7 +13,7 @@ elif [ "$scene" = "waldo_kitchen" ]; then
 fi
 echo $scene
 
-optional_arg=${3:-}
+extra_args=("${@:3}")
 python ludvig_clip.py \
     --colmap_dir ./dataset/${src_path}/$scene \
     --gs_source ./dataset/${src_path}/$scene/gs/point_cloud/iteration_$it/point_cloud.ply \
@@ -25,4 +25,4 @@ python ludvig_clip.py \
     --width ${width} \
     --tag ${scene} \
     --n_runs 5 \
-    ${optional_arg}
+    "${extra_args[@]}"
