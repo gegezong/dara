@@ -1,0 +1,569 @@
+diff -ru '--exclude=README_DARA_INTEGRATION.md' '--exclude=dara_config_snippet.yaml' assembled_original/gaussiansplatting/scene/gaussian_model.py modified/gaussiansplatting/scene/gaussian_model.py
+--- assembled_original/gaussiansplatting/scene/gaussian_model.py	2026-08-11 16:33:56.000000000 +0000
++++ modified/gaussiansplatting/scene/gaussian_model.py	2026-08-11 10:21:00.983217619 +0000
+@@ -670,7 +670,17 @@
+         )
+         self.denom[update_filter] += 1
+ 
+-    def apply_weights(self, camera, weights, weights_cnt, image_weights):
++    def apply_weights(
++        self,
++        camera,
++        weights,
++        weights_cnt,
++        image_weights,
++        ray_gate=True,
++        core_gate=True,
++        ray_threshold=0.10,
++        core_coverage=0.80,
++    ):
+         rasterizer = camera2rasterizer(
+             camera, torch.tensor([0.0, 0.0, 0.0], dtype=torch.float32, device="cuda")
+         )
+@@ -685,6 +695,10 @@
+             None,
+             weights_cnt,
+             image_weights,
++            ray_gate=ray_gate,
++            core_gate=core_gate,
++            ray_threshold=ray_threshold,
++            core_coverage=core_coverage,
+         )
+ 
+     def concat_gaussians(self, another_gaussian):
+diff -ru '--exclude=README_DARA_INTEGRATION.md' '--exclude=dara_config_snippet.yaml' assembled_original/gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/apply_weights.cu modified/gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/apply_weights.cu
+--- assembled_original/gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/apply_weights.cu	2026-08-11 10:22:42.963674665 +0000
++++ modified/gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/apply_weights.cu	2026-08-11 10:22:04.422239090 +0000
+@@ -243,7 +243,9 @@
+     float *__restrict__ weights, const float4 *__restrict__ conic_opacity,
+     float *__restrict__ final_T, uint32_t *__restrict__ n_contrib,
+     const float *__restrict__ bg_color, const float *__restrict__ image_weights,
+-    float *__restrict__ cnt) {
++    float *__restrict__ cnt, const bool enable_ray_gate,
++    const bool enable_core_gate, const float ray_threshold,
++    const float core_coverage) {
+   // Identify current tile and associated min/max pixel range.
+   auto block = cg::this_thread_block();
+   uint32_t horizontal_blocks = (W + BLOCK_X - 1) / BLOCK_X;
+@@ -257,39 +259,100 @@
+ 
+   // Check if this thread is associated with a valid pixel or outside.
+   bool inside = pix.x < W && pix.y < H;
+-  // Done threads can help with fetching, but don't rasterize
+-  bool done = !inside;
+ 
+   // Load start/end range of IDs to process in bit sorted list.
+   uint2 range =
+       ranges[block.group_index().y * horizontal_blocks + block.group_index().x];
+   const int rounds = ((range.y - range.x + BLOCK_SIZE - 1) / BLOCK_SIZE);
+-  int toDo = range.y - range.x;
+ 
+   // Allocate storage for batches of collectively fetched data.
+   __shared__ int collected_id[BLOCK_SIZE];
+   __shared__ float2 collected_xy[BLOCK_SIZE];
+   __shared__ float4 collected_conic_opacity[BLOCK_SIZE];
+ 
+-  // Initialize helper variables
++  // Load the pixel feature vector once. This matches the original LUDVIG
++  // apply-weights path and is reused by the semantic accumulation pass.
++  float C[CHANNELS] = {0};
++  if (inside) {
++    for (int ch = 0; ch < CHANNELS; ch++) {
++      C[ch] = image_weights[ch * H * W + pix_id];
++    }
++  }
++
++  // -----------------------------------------------------------------------
++  // DARA Ray Gate -- pass 1.
++  // Compute the maximum marginal rendering contribution c_i = alpha_i * T_i
++  // along the complete original ray. Core gating is intentionally NOT used in
++  // this pass so that the ray and projection axes remain independent.
++  // -----------------------------------------------------------------------
++  float max_contrib = 0.0f;
++  if (enable_ray_gate) {
++    bool ray_done = !inside;
++    int ray_toDo = range.y - range.x;
++    float ray_T = 1.0f;
++
++    for (int i = 0; i < rounds; i++, ray_toDo -= BLOCK_SIZE) {
++      int num_done = __syncthreads_count(ray_done);
++      if (num_done == BLOCK_SIZE)
++        break;
++
++      int progress = i * BLOCK_SIZE + block.thread_rank();
++      if (range.x + progress < range.y) {
++        int coll_id = point_list[range.x + progress];
++        collected_id[block.thread_rank()] = coll_id;
++        collected_xy[block.thread_rank()] = points_xy_image[coll_id];
++        collected_conic_opacity[block.thread_rank()] = conic_opacity[coll_id];
++      }
++      block.sync();
++
++      for (int j = 0; !ray_done && j < min(BLOCK_SIZE, ray_toDo); j++) {
++        float2 xy = collected_xy[j];
++        float2 d = {xy.x - pixf.x, xy.y - pixf.y};
++        float4 con_o = collected_conic_opacity[j];
++        float power = -0.5f * (con_o.x * d.x * d.x + con_o.z * d.y * d.y) -
++                      con_o.y * d.x * d.y;
++        if (power > 0.0f)
++          continue;
++
++        float alpha = min(0.99f, con_o.w * exp(power));
++        if (alpha < 1.0f / 255.0f)
++          continue;
++
++        float test_T = ray_T * (1 - alpha);
++        if (test_T < 0.0001f) {
++          ray_done = true;
++          continue;
++        }
++
++        const float contribution = alpha * ray_T;
++        max_contrib = max(max_contrib, contribution);
++        ray_T = test_T;
++      }
++    }
++  }
++
++  // Ensure all threads have completed the optional first pass before shared
++  // memory is reused by the accumulation pass.
++  block.sync();
++
++  // -----------------------------------------------------------------------
++  // Original LUDVIG accumulation pass + optional DARA gates.
++  // If both gates are disabled, the atomic accumulation follows the original
++  // baseline path. Regardless of semantic gating, transmittance is always
++  // updated exactly as in the renderer.
++  // -----------------------------------------------------------------------
++  bool done = !inside;
++  int toDo = range.y - range.x;
+   float T = 1.0f;
+   uint32_t contributor = 0;
+   uint32_t last_contributor = 0;
+-  float C[CHANNELS] = {0};
+-  for (int ch = 0; ch < CHANNELS; ch++) {
+-    C[ch] = image_weights[ch * H * W + pix_id];
+-    // if (C[ch] > 0.0f)
+-    //   printf("C[%d] = %f\n", ch, C[ch]);
+-  }
++  const float core_density_threshold = max(0.0f, 1.0f - core_coverage);
+ 
+-  // Iterate over batches until all done or range is complete
+   for (int i = 0; i < rounds; i++, toDo -= BLOCK_SIZE) {
+-    // End if entire block votes that it is done rasterizing
+     int num_done = __syncthreads_count(done);
+     if (num_done == BLOCK_SIZE)
+       break;
+ 
+-    // Collectively fetch per-Gaussian data from global to shared
+     int progress = i * BLOCK_SIZE + block.thread_rank();
+     if (range.x + progress < range.y) {
+       int coll_id = point_list[range.x + progress];
+@@ -299,13 +362,9 @@
+     }
+     block.sync();
+ 
+-    // Iterate over current batch
+     for (int j = 0; !done && j < min(BLOCK_SIZE, toDo); j++) {
+-      // Keep track of current position in range
+       contributor++;
+ 
+-      // Resample using conic matrix (cf. "Surface
+-      // Splatting" by Zwicker et al., 2001)
+       float2 xy = collected_xy[j];
+       float2 d = {xy.x - pixf.x, xy.y - pixf.y};
+       float4 con_o = collected_conic_opacity[j];
+@@ -314,10 +373,7 @@
+       if (power > 0.0f)
+         continue;
+ 
+-      // Eq. (2) from 3D Gaussian splatting paper.
+-      // Obtain alpha by multiplying with Gaussian opacity
+-      // and its exponential falloff from mean.
+-      // Avoid numerical instabilities (see paper appendix).
++      // Preserve the original LUDVIG alpha computation.
+       float alpha = min(0.99f, con_o.w * exp(power));
+       if (alpha < 1.0f / 255.0f)
+         continue;
+@@ -327,40 +383,45 @@
+         continue;
+       }
+ 
+-      // Eq. (3) from 3D Gaussian splatting paper.
+-      for (int ch = 0; ch < CHANNELS; ch++) {
+-        atomicAdd(weights + (collected_id[j] * CHANNELS + ch), C[ch] * alpha * T);
+-        atomicAdd(cnt + collected_id[j], alpha * T);
++      if (!enable_ray_gate && !enable_core_gate) {
++        // Exact baseline semantic accumulation path.
++        for (int ch = 0; ch < CHANNELS; ch++) {
++          atomicAdd(weights + (collected_id[j] * CHANNELS + ch),
++                    C[ch] * alpha * T);
++          atomicAdd(cnt + collected_id[j], alpha * T);
++        }
++      } else {
++        const float contribution = alpha * T;
++        const bool ray_keep =
++            (!enable_ray_gate) ||
++            (contribution >= ray_threshold * max_contrib);
++
++        // exp(power) is the normalized 2D Gaussian density rho in [0, 1].
++        // kappa controls the theoretical retained core coverage and maps to
++        // density threshold tau_c = 1 - kappa.
++        bool core_keep = true;
++        if (enable_core_gate) {
++          const float density = exp(power);
++          core_keep = density >= core_density_threshold;
++        }
++
++        if (ray_keep && core_keep) {
++          for (int ch = 0; ch < CHANNELS; ch++) {
++            atomicAdd(weights + (collected_id[j] * CHANNELS + ch),
++                      C[ch] * contribution);
++            atomicAdd(cnt + collected_id[j], contribution);
++          }
++        }
+       }
+ 
+-      // int _i = (pix_id / W) / 14;
+-      // int _j = (pix_id % W) / 14;
+-      // int new_id = _i*14 + _j;
+-      // int channels = (H/14) * (W/14);
+-      
+-      // int _i = (pix_id / W) / (H/64); // between 0 and 63
+-      // int _j = (pix_id % W) / (W/64); // between 0 and 63
+-      // int new_id = _i*64 + _j; // between 0 and 64*64-1 
+-      // int channels = 64 * 64;
+-      // weights[collected_id[j] * channels + new_id] += alpha*T;
+-      // // atomicAdd(weights + collected_id[j] * channels + new_id, alpha*T);
+-
++      // IMPORTANT: semantic rejection never changes rendering visibility.
+       T = test_T;
+-
+-      // Keep track of last range entry to update this
+-      // pixel.
+       last_contributor = contributor;
+     }
+   }
+-  
+-  // All threads that treat valid pixel write out their final
+-  // rendering data to the frame and auxiliary buffers.
+-  // if (inside) {
+-  //   final_T[pix_id] = T;
+-  //   n_contrib[pix_id] = last_contributor;
+-  //   for (int ch = 0; ch < CHANNELS; ch++)
+-  //     out_color[ch * H * W + pix_id] = C[ch] + T * bg_color[ch];
+-  // }
++
++  // The apply-weights kernel only accumulates features/support. final_T and
++  // n_contrib are kept in the interface for compatibility with the rasterizer.
+ }
+ 
+ void APPLY_WEIGHTS::render(const dim3 grid, dim3 block, const uint2 *ranges,
+@@ -369,55 +430,69 @@
+                            const float4 *conic_opacity, float *final_T,
+                            uint32_t *n_contrib, const float *bg_color,
+                            const float *image_weights, float *cnt,
+-                           const int num_channels) {
++                           const int num_channels, const bool enable_ray_gate,
++                           const bool enable_core_gate, const float ray_threshold,
++                           const float core_coverage) {
+   if (num_channels == 1) {
+     renderCUDA_apply_weights<1><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 2) {
+     renderCUDA_apply_weights<2><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 3) {
+     renderCUDA_apply_weights<3><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 10) {
+     renderCUDA_apply_weights<10><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 20) {
+     renderCUDA_apply_weights<20><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 30) {
+     renderCUDA_apply_weights<30><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 40) {
+     renderCUDA_apply_weights<40><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 50) {
+     renderCUDA_apply_weights<50><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 100) {
+     renderCUDA_apply_weights<100><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 200) {
+     renderCUDA_apply_weights<200><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 256) {
+     renderCUDA_apply_weights<256><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else if (num_channels == 512) {
+     renderCUDA_apply_weights<512><<<grid, block>>>(
+         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
+-        n_contrib, bg_color, image_weights, cnt);
++        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
++        enable_core_gate, ray_threshold, core_coverage);
+   } else {
+     printf("Unsupported number of channels: %d\n", num_channels);
+     exit(-1);
+Only in modified/gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer: rasterizer.h
+diff -ru '--exclude=README_DARA_INTEGRATION.md' '--exclude=dara_config_snippet.yaml' assembled_original/gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/rasterizer_impl.cu modified/gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/rasterizer_impl.cu
+--- assembled_original/gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/rasterizer_impl.cu	2026-08-11 10:22:42.966880519 +0000
++++ modified/gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/rasterizer_impl.cu	2026-08-11 10:21:16.482467771 +0000
+@@ -350,7 +350,9 @@
+     const float *cov3D_precomp, const float *viewmatrix,
+     const float *projmatrix, const float *cam_pos, const float tan_fovx,
+     float tan_fovy, const bool prefiltered, const float *image_weights,
+-    int *radii, float *cnt, const int num_channels, bool debug) {
++    int *radii, float *cnt, const int num_channels, const bool enable_ray_gate,
++    const bool enable_core_gate, const float ray_threshold,
++    const float core_coverage, bool debug) {
+   const float focal_y = height / (2.0f * tan_fovy);
+   const float focal_x = width / (2.0f * tan_fovx);
+ 
+@@ -442,6 +444,7 @@
+                  width, height, geomState.means2D, feature_ptr,
+                  geomState.conic_opacity, imgState.accum_alpha,
+                  imgState.n_contrib, background, image_weights, cnt,
+-                 num_channels),
++                 num_channels, enable_ray_gate, enable_core_gate, ray_threshold,
++                 core_coverage),
+              debug);
+ }
+diff -ru '--exclude=README_DARA_INTEGRATION.md' '--exclude=dara_config_snippet.yaml' assembled_original/gaussiansplatting/submodules/diff-gaussian-rasterization/diff_gaussian_rasterization/__init__.py modified/gaussiansplatting/submodules/diff-gaussian-rasterization/diff_gaussian_rasterization/__init__.py
+--- assembled_original/gaussiansplatting/submodules/diff-gaussian-rasterization/diff_gaussian_rasterization/__init__.py	2026-08-11 10:22:42.962142737 +0000
++++ modified/gaussiansplatting/submodules/diff-gaussian-rasterization/diff_gaussian_rasterization/__init__.py	2026-08-11 10:21:00.983650944 +0000
+@@ -320,6 +320,10 @@
+         cov3Ds_precomp=None,
+         cnt=None,
+         image_weights=None,
++        ray_gate=True,
++        core_gate=True,
++        ray_threshold=0.10,
++        core_coverage=0.80,
+     ):
+         assert weights is not None
+         assert cnt is not None
+@@ -358,6 +362,10 @@
+             raster_settings.prefiltered,
+             image_weights,
+             cnt,
++            bool(ray_gate),
++            bool(core_gate),
++            float(ray_threshold),
++            float(core_coverage),
+             raster_settings.debug,
+         )
+ 
+diff -ru '--exclude=README_DARA_INTEGRATION.md' '--exclude=dara_config_snippet.yaml' assembled_original/gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.cu modified/gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.cu
+--- assembled_original/gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.cu	2026-08-11 16:34:18.000000000 +0000
++++ modified/gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.cu	2026-08-11 10:21:16.482281508 +0000
+@@ -183,7 +183,9 @@
+     const float tan_fovx, const float tan_fovy, const int image_height,
+     const int image_width, const torch::Tensor &sh, const int degree,
+     const torch::Tensor &campos, const bool prefiltered,
+-    const torch::Tensor &image_weights, torch::Tensor &cnt, const bool debug) {
++    const torch::Tensor &image_weights, torch::Tensor &cnt,
++    const bool enable_ray_gate, const bool enable_core_gate,
++    const float ray_threshold, const float core_coverage, const bool debug) {
+   if (means3D.ndimension() != 2 || means3D.size(1) != 3) {
+     AT_ERROR("means3D must have dimensions (num_points, 3)");
+   }
+@@ -229,6 +231,7 @@
+         campos.contiguous().data<float>(), tan_fovx, tan_fovy, prefiltered,
+         image_weights.contiguous().data<float>(),
+         radii.contiguous().data_ptr<int>(), cnt.contiguous().data_ptr<float>(),
+-        num_channels, debug);
++        num_channels, enable_ray_gate, enable_core_gate, ray_threshold,
++        core_coverage, debug);
+   }
+ }
+diff -ru '--exclude=README_DARA_INTEGRATION.md' '--exclude=dara_config_snippet.yaml' assembled_original/gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.h modified/gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.h
+--- assembled_original/gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.h	2026-08-11 16:34:18.000000000 +0000
++++ modified/gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.h	2026-08-11 10:21:16.482087605 +0000
+@@ -75,4 +75,6 @@
+     const float tan_fovx, const float tan_fovy, const int image_height,
+     const int image_width, const torch::Tensor &sh, const int degree,
+     const torch::Tensor &campos, const bool prefiltered,
+-    const torch::Tensor &image_weights, torch::Tensor &cnt, const bool debug);
+\ No newline at end of file
++    const torch::Tensor &image_weights, torch::Tensor &cnt,
++    const bool enable_ray_gate, const bool enable_core_gate,
++    const float ray_threshold, const float core_coverage, const bool debug);
+\ No newline at end of file
+diff -ru '--exclude=README_DARA_INTEGRATION.md' '--exclude=dara_config_snippet.yaml' assembled_original/ludvig_uplift.py modified/ludvig_uplift.py
+--- assembled_original/ludvig_uplift.py	2026-08-11 16:33:54.000000000 +0000
++++ modified/ludvig_uplift.py	2026-08-11 10:21:00.980785343 +0000
+@@ -26,6 +26,55 @@
+             )
+         self.save_visualizations = 'save_visualizations' in cfg and cfg.save_visualizations
+ 
++        # DARA configuration. YAML values are used by default and can be
++        # overridden from the command line for quick ablation experiments.
++        dara_cfg = self.config.get('dara', {}) or {}
++        self.dara_config = {
++            'ray_gate': bool(dara_cfg.get('ray_gate', True)),
++            'core_gate': bool(dara_cfg.get('core_gate', True)),
++            'ray_threshold': float(dara_cfg.get('ray_threshold', 0.10)),
++            'core_coverage': float(dara_cfg.get('core_coverage', 0.80)),
++        }
++
++        cli_mode = getattr(cfg, 'dara_mode', None)
++        if cli_mode is not None:
++            mode_map = {
++                'baseline': (False, False),
++                'ray': (True, False),
++                'core': (False, True),
++                'dual': (True, True),
++            }
++            self.dara_config['ray_gate'], self.dara_config['core_gate'] = mode_map[cli_mode]
++        if getattr(cfg, 'ray_threshold', None) is not None:
++            self.dara_config['ray_threshold'] = float(cfg.ray_threshold)
++        if getattr(cfg, 'core_coverage', None) is not None:
++            self.dara_config['core_coverage'] = float(cfg.core_coverage)
++
++        if not (0.0 <= self.dara_config['ray_threshold'] <= 1.0):
++            raise ValueError('DARA ray_threshold must be in [0, 1].')
++        if not (0.0 < self.dara_config['core_coverage'] <= 1.0):
++            raise ValueError('DARA core_coverage must be in (0, 1].')
++
++        if self.dara_config['ray_gate'] and self.dara_config['core_gate']:
++            dara_mode = 'dual'
++        elif self.dara_config['ray_gate']:
++            dara_mode = 'ray-only'
++        elif self.dara_config['core_gate']:
++            dara_mode = 'core-only'
++        else:
++            dara_mode = 'baseline'
++        self.dara_config['mode'] = dara_mode
++        self.config['dara'] = dict(self.dara_config)
++        print(
++            '[DARA] mode={} | ray_gate={} (tau_r={:.4f}) | core_gate={} (kappa={:.4f})'.format(
++                dara_mode,
++                self.dara_config['ray_gate'],
++                self.dara_config['ray_threshold'],
++                self.dara_config['core_gate'],
++                self.dara_config['core_coverage'],
++            )
++        )
++
+     def uplift(self):
+         """Initialize the dataset and uplift the feature maps it generates."""
+         if self.config.get("feature", None) is None:
+@@ -56,6 +105,10 @@
+             loader,
+             self.gaussian,
+             prune_gaussians=self.config.get("prune_gaussians", None),
++            ray_gate=self.dara_config['ray_gate'],
++            core_gate=self.dara_config['core_gate'],
++            ray_threshold=self.dara_config['ray_threshold'],
++            core_coverage=self.dara_config['core_coverage'],
+         )
+         if self.config.get('normalize', False):
+             print("l2-normalizing uplifted features.")
+@@ -112,6 +165,25 @@
+     parser.add_argument("--height", type=int, default=1199)
+     parser.add_argument("--width", type=int, default=1600)
+     parser.add_argument("--tag", type=str)  #
++    parser.add_argument(
++        "--dara_mode",
++        type=str,
++        choices=["baseline", "ray", "core", "dual"],
++        default=None,
++        help="Override DARA gate mode from YAML. Default YAML behavior is dual-axis.",
++    )
++    parser.add_argument(
++        "--ray_threshold",
++        type=float,
++        default=None,
++        help="Override DARA ray-relative contribution threshold tau_r.",
++    )
++    parser.add_argument(
++        "--core_coverage",
++        type=float,
++        default=None,
++        help="Override DARA projection-core coverage kappa.",
++    )
+ 
+     args = parser.parse_args()
+     reproducibility(0)
+diff -ru '--exclude=README_DARA_INTEGRATION.md' '--exclude=dara_config_snippet.yaml' assembled_original/utils/solver.py modified/utils/solver.py
+--- assembled_original/utils/solver.py	2026-08-11 16:33:54.000000000 +0000
++++ modified/utils/solver.py	2026-08-11 10:23:32.814685401 +0000
+@@ -6,7 +6,15 @@
+ 
+ @torch.no_grad()
+ def uplifting(
+-    loader, gaussian, resolution=None, prune_gaussians=None, min_gaussians=400000
++    loader,
++    gaussian,
++    resolution=None,
++    prune_gaussians=None,
++    min_gaussians=400000,
++    ray_gate=True,
++    core_gate=True,
++    ray_threshold=0.10,
++    core_coverage=0.80,
+ ):
+     """
+     Performs 2D-to-3D uplifting by weighted aggregation of pixel features.
+@@ -52,7 +60,22 @@
+             )
+         if resolution and feat.shape[-1] != resolution[-1]:
+             feat = resize(feat, resolution)
+-        gaussian.apply_weights(cam, features_3d, weights, feat.cuda())
++        gaussian.apply_weights(
++            cam,
++            features_3d,
++            weights,
++            feat.cuda(),
++            ray_gate=ray_gate,
++            core_gate=core_gate,
++            ray_threshold=ray_threshold,
++            core_coverage=core_coverage,
++        )
++    support = weights.squeeze()
++    nonzero_support = int((support > 0).sum().item())
++    print(
++        f"[DARA] semantic support: {nonzero_support}/{len(support)} Gaussians have non-zero support "
++        f"({100.0 * nonzero_support / max(len(support), 1):.2f}%)."
++    )
+     features_3d /= weights + 1e-8
+     keep = None
+     total_time = time.time() - t0

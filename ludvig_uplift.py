@@ -26,6 +26,89 @@ class LUDVIGUplift(LUDVIGBase):
             )
         self.save_visualizations = 'save_visualizations' in cfg and cfg.save_visualizations
 
+        # DARA configuration. YAML values are used by default and can be
+        # overridden from the command line for quick ablation experiments.
+        dara_cfg = self.config.get('dara', {}) or {}
+        self.dara_config = {
+            'ray_gate': bool(dara_cfg.get('ray_gate', True)),
+            'core_gate': bool(dara_cfg.get('core_gate', True)),
+            'ray_threshold': float(dara_cfg.get('ray_threshold', 0.10)),
+            'core_coverage': float(dara_cfg.get('core_coverage', 0.80)),
+        }
+
+        cli_mode = getattr(cfg, 'dara_mode', None)
+        if cli_mode is not None:
+            mode_map = {
+                'baseline': (False, False),
+                'ray': (True, False),
+                'core': (False, True),
+                'dual': (True, True),
+            }
+            self.dara_config['ray_gate'], self.dara_config['core_gate'] = mode_map[cli_mode]
+        if getattr(cfg, 'ray_threshold', None) is not None:
+            self.dara_config['ray_threshold'] = float(cfg.ray_threshold)
+        if getattr(cfg, 'core_coverage', None) is not None:
+            self.dara_config['core_coverage'] = float(cfg.core_coverage)
+
+        if not (0.0 <= self.dara_config['ray_threshold'] <= 1.0):
+            raise ValueError('DARA ray_threshold must be in [0, 1].')
+        if not (0.0 < self.dara_config['core_coverage'] <= 1.0):
+            raise ValueError('DARA core_coverage must be in (0, 1].')
+
+        if self.dara_config['ray_gate'] and self.dara_config['core_gate']:
+            dara_mode = 'dual'
+        elif self.dara_config['ray_gate']:
+            dara_mode = 'ray-only'
+        elif self.dara_config['core_gate']:
+            dara_mode = 'core-only'
+        else:
+            dara_mode = 'baseline'
+        self.dara_config['mode'] = dara_mode
+
+        # Automatically isolate outputs for different DARA modes / thresholds.
+        # Examples:
+        #   baseline/
+        #   ray_t010/
+        #   core_k080/
+        #   dual_t010_k080/
+        def _fmt_ablation_value(value):
+            return f"{int(round(float(value) * 100)):03d}"
+
+        if dara_mode == 'baseline':
+            experiment_name = 'baseline'
+        elif dara_mode == 'ray-only':
+            experiment_name = (
+                f"ray_t{_fmt_ablation_value(self.dara_config['ray_threshold'])}"
+            )
+        elif dara_mode == 'core-only':
+            experiment_name = (
+                f"core_k{_fmt_ablation_value(self.dara_config['core_coverage'])}"
+            )
+        else:
+            experiment_name = (
+                f"dual_t{_fmt_ablation_value(self.dara_config['ray_threshold'])}"
+                f"_k{_fmt_ablation_value(self.dara_config['core_coverage'])}"
+            )
+
+        self.dara_config['experiment_name'] = experiment_name
+        self.config['dara'] = dict(self.dara_config)
+
+        # LUDVIGBase has already created the base log directory.
+        # Append the DARA experiment name so each ablation has its own
+        # config.yaml / gaussians.ply / features.npy / visualizations.
+        self.logdir = os.path.join(self.logdir, experiment_name)
+
+        print(
+            '[DARA] mode={} | ray_gate={} (tau_r={:.4f}) | core_gate={} (kappa={:.4f})'.format(
+                dara_mode,
+                self.dara_config['ray_gate'],
+                self.dara_config['ray_threshold'],
+                self.dara_config['core_gate'],
+                self.dara_config['core_coverage'],
+            )
+        )
+        print(f"[DARA] output directory: {self.logdir}")
+
     def uplift(self):
         """Initialize the dataset and uplift the feature maps it generates."""
         if self.config.get("feature", None) is None:
@@ -56,6 +139,10 @@ class LUDVIGUplift(LUDVIGBase):
             loader,
             self.gaussian,
             prune_gaussians=self.config.get("prune_gaussians", None),
+            ray_gate=self.dara_config['ray_gate'],
+            core_gate=self.dara_config['core_gate'],
+            ray_threshold=self.dara_config['ray_threshold'],
+            core_coverage=self.dara_config['core_coverage'],
         )
         if self.config.get('normalize', False):
             print("l2-normalizing uplifted features.")
@@ -112,6 +199,25 @@ if __name__ == "__main__":
     parser.add_argument("--height", type=int, default=1199)
     parser.add_argument("--width", type=int, default=1600)
     parser.add_argument("--tag", type=str)  #
+    parser.add_argument(
+        "--dara_mode",
+        type=str,
+        choices=["baseline", "ray", "core", "dual"],
+        default=None,
+        help="Override DARA gate mode from YAML. Default YAML behavior is dual-axis.",
+    )
+    parser.add_argument(
+        "--ray_threshold",
+        type=float,
+        default=None,
+        help="Override DARA ray-relative contribution threshold tau_r.",
+    )
+    parser.add_argument(
+        "--core_coverage",
+        type=float,
+        default=None,
+        help="Override DARA projection-core coverage kappa.",
+    )
 
     args = parser.parse_args()
     reproducibility(0)

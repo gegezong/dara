@@ -1,0 +1,7 @@
+# Add this block to the YAML used by ludvig_uplift.py.
+# Defaults are dual-axis if this block is absent.
+dara:
+  ray_gate: true
+  core_gate: true
+  ray_threshold: 0.10
+  core_coverage: 0.80

@@ -1,5 +1,11 @@
 dst_dir: logs/lerf
+dara:
+  ray_gate: true
+  core_gate: true
+  ray_threshold: 0.10
+  core_coverage: 0.80
 feature:
   name: predictors.clip.CLIPDataset
 normalize: True
 apply_pca: True
+

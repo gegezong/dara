@@ -670,7 +670,17 @@ class GaussianModel:
         )
         self.denom[update_filter] += 1
 
-    def apply_weights(self, camera, weights, weights_cnt, image_weights):
+    def apply_weights(
+        self,
+        camera,
+        weights,
+        weights_cnt,
+        image_weights,
+        ray_gate=True,
+        core_gate=True,
+        ray_threshold=0.10,
+        core_coverage=0.80,
+    ):
         rasterizer = camera2rasterizer(
             camera, torch.tensor([0.0, 0.0, 0.0], dtype=torch.float32, device="cuda")
         )
@@ -685,6 +695,10 @@ class GaussianModel:
             None,
             weights_cnt,
             image_weights,
+            ray_gate=ray_gate,
+            core_gate=core_gate,
+            ray_threshold=ray_threshold,
+            core_coverage=core_coverage,
         )
 
     def concat_gaussians(self, another_gaussian):

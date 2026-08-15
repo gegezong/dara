@@ -183,7 +183,9 @@ void applyWeightsGaussiansCUDA(
     const float tan_fovx, const float tan_fovy, const int image_height,
     const int image_width, const torch::Tensor &sh, const int degree,
     const torch::Tensor &campos, const bool prefiltered,
-    const torch::Tensor &image_weights, torch::Tensor &cnt, const bool debug) {
+    const torch::Tensor &image_weights, torch::Tensor &cnt,
+    const bool enable_ray_gate, const bool enable_core_gate,
+    const float ray_threshold, const float core_coverage, const bool debug) {
   if (means3D.ndimension() != 2 || means3D.size(1) != 3) {
     AT_ERROR("means3D must have dimensions (num_points, 3)");
   }
@@ -229,6 +231,7 @@ void applyWeightsGaussiansCUDA(
         campos.contiguous().data<float>(), tan_fovx, tan_fovy, prefiltered,
         image_weights.contiguous().data<float>(),
         radii.contiguous().data_ptr<int>(), cnt.contiguous().data_ptr<float>(),
-        num_channels, debug);
+        num_channels, enable_ray_gate, enable_core_gate, ray_threshold,
+        core_coverage, debug);
   }
 }

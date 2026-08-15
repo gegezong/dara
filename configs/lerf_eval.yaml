@@ -3,11 +3,21 @@ evaluate: dataset/lerf_ovs/label
 diffusion_cfg:
   num_neighbors: 68  #200
   num_iterations: 200
-  feature_bandwidth: .5
-  reg_bandwidth: 2
+  # DINOv2 feature 相似性转换成图边权时的带宽参数.先比较一个 Gaussian与它 kNN 邻居之间
+  #的 DINO feature 距离，再通过类似 RBF/Gaussian kernel 的函数转成 edge similarity。
+  feature_bandwidth: .5 
+  #控制 LUDVIG graph diffusion 中语义 regularizer/unary guidance 的强弱和平滑程度。
+  #LUDVIG会根据初始 CLIP relevancy 与 DINO 表征生成一个 regularization term，再把它和 graph propagation 一起使用；reg_bandwidth 就控制这一部分映射的尺度。
+  reg_bandwidth: 2  
+  #使用 DINOv2 feature 训练一个非常轻量的 logistic regression，
+  #根据粗 CLIP foreground/background seed 去推断哪些 Gaussian 更像目标。
   logreg: .001
 evaluation:
+  #LUDVIG不是直接拿所有 relevancy 值计算自动 threshold，而是先保留：r(p)/max_r>0.8,
+  # 这一部分高响应值，再用 Otsu 等自动阈值方法确定最终 segmentation threshold。
   cutoff: .8
+  #在评价前，对 2D relevancy heatmap 做一次 5×5 average smoothing。目的就是让 heatmap 少一点零碎噪声。
   smooth: 5
 evaluation_diffusion:
+  #基本使用所有有效响应来估计阈值。
   cutoff: 0

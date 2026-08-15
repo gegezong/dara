@@ -310,12 +310,21 @@ class LUDVIGCLIP(LUDVIGBase):
             total_bboxes += len(list(img_ann.keys()))
         acc = 100 * acc_num / total_bboxes
         mean_iou = 100 * sum(ious) / len(ious)
+
+        # VALA/LERF-OVS segmentation accuracy: Acc@0.25.
+        # A query-mask is counted as correct iff its IoU is strictly > 0.25.
+        # We report it as a percentage to match the mAcc columns in VALA tables.
+        ious_np = np.asarray([float(x) for x in ious], dtype=np.float64)
+        seg_macc = 100.0 * float((ious_np > 0.25).mean())
+
         if self.pbar is not None:
             self.pbar.update(1)
-            self.pbar.set_description(f"Localization: {round(acc, 1)} - IoU: {round(mean_iou, 1)}")
+            self.pbar.set_description(
+                f"Localization: {acc:.3f} - IoU: {mean_iou:.3f} - mAcc@0.25: {seg_macc:.3f}"
+            )
         # if len(self.skipped):
         #    print(f"Prompts {set(self.skipped)} scored zero IoU on some views as relevancies were all zero.")
-        return mean_iou, acc, time() - t0
+        return mean_iou, acc, seg_macc, time() - t0
 
     def select_cameras(self, rel, k=5):
         """Select cameras for which projected relevancy is the highest for making object-centered videos."""
@@ -455,54 +464,105 @@ class LUDVIGCLIP(LUDVIGBase):
         if self.use_sam:
             print(f"\nAveraging SAM evaluation results across {self.n_runs} runs.")
         print("\n--------------- Evaluating without graph diffusion ---------------")
+
         if self.use_sam:
             self.pbar = tqdm(
                 total=self.n_runs, bar_format="{n_fmt}/{total_fmt} | {desc}"
             )
-            iou_uplift, acc_uplift, times = list(
-                zip(*[
-                    self.evaluate_base(save=(i == 0) * (~self.use_diffusion) * self.save)
-                    for i in range(self.n_runs)
-                ])
-            )
+            base_results = [
+                self.evaluate_base(save=(i == 0) * (~self.use_diffusion) * self.save)
+                for i in range(self.n_runs)
+            ]
             self.pbar.close()
-            inference_time = times[-1]
-            acc_uplift = sum(acc_uplift) / len(acc_uplift)
-            avg_iou = round(sum(iou_uplift) / len(iou_uplift), 1)
-            iou_uplift = [round(x, 1).item() for x in iou_uplift]
-            msg = f"IoU uplifted ({self.n_runs} indep. runs): {iou_uplift} - Mean: {avg_iou}"
+
+            iou_uplift = [float(r[0]) for r in base_results]
+            acc_uplift = sum(float(r[1]) for r in base_results) / len(base_results)
+            macc_uplift = [float(r[2]) for r in base_results]
+            inference_time = base_results[-1][3]
+
+            avg_iou = sum(iou_uplift) / len(iou_uplift)
+            avg_macc = sum(macc_uplift) / len(macc_uplift)
+            iou_runs = [f"{x:.3f}" for x in iou_uplift]
+            macc_runs = [f"{x:.3f}" for x in macc_uplift]
+
+            msg_iou = (
+                f"IoU uplifted ({self.n_runs} indep. runs): "
+                f"{iou_runs} - Mean: {avg_iou:.3f}"
+            )
+            msg_macc = (
+                f"Segmentation mAcc uplifted (Acc@0.25, {self.n_runs} indep. runs): "
+                f"{macc_runs} - Mean: {avg_macc:.3f}"
+            )
         else:
-            iou_uplift, acc_uplift, inference_time = self.evaluate_base(save=self.save)
-            msg = f"IoU uplifted: {round(iou_uplift,1)}"
-        msg_loc = f"Localization accuracy: {round(acc_uplift,1)}"
+            iou_uplift, acc_uplift, macc_uplift, inference_time = self.evaluate_base(
+                save=self.save
+            )
+            msg_iou = f"IoU uplifted: {float(iou_uplift):.3f}"
+            msg_macc = (
+                f"Segmentation mAcc uplifted (Acc@0.25): {float(macc_uplift):.3f}"
+            )
+
+        msg_loc = f"Localization accuracy: {float(acc_uplift):.3f}"
+
         if self.use_sam or not self.save:
             print(f"Inference times: {round(inference_time, 1)} seconds.")
-        print(msg_loc)
-        dstf.write(msg_loc + "\n")
-        print(msg + "\n")
-        dstf.write(msg + "\n")
+
+        for msg in (msg_loc, msg_iou, msg_macc):
+            print(msg)
+            dstf.write(msg + "\n")
+        print()
+
         if self.use_diffusion:
             print("--------------- Evaluating with graph diffusion ---------------")
             self.run_diffusion()
+
             if self.use_sam:
                 self.pbar = tqdm(
                     total=self.n_runs, bar_format="{n_fmt}/{total_fmt} | {desc}"
                 )
-                iou_diffusion = [
-                    round(self.evaluate_diffusion(save=(i == 0) * self.save)[0], 1).item()
+                diff_results = [
+                    self.evaluate_diffusion(save=(i == 0) * self.save)
                     for i in range(self.n_runs)
                 ]
                 self.pbar.close()
-                avg_iou = round(sum(iou_diffusion) / len(iou_diffusion), 1)
-                msg = f"IoU diffusion ({self.n_runs} indep. runs): {iou_diffusion} - Mean: {avg_iou}"
+
+                iou_diffusion = [float(r[0]) for r in diff_results]
+                macc_diffusion = [float(r[2]) for r in diff_results]
+
+                avg_iou = sum(iou_diffusion) / len(iou_diffusion)
+                avg_macc = sum(macc_diffusion) / len(macc_diffusion)
+                iou_runs = [f"{x:.3f}" for x in iou_diffusion]
+                macc_runs = [f"{x:.3f}" for x in macc_diffusion]
+
+                msg_iou = (
+                    f"IoU diffusion ({self.n_runs} indep. runs): "
+                    f"{iou_runs} - Mean: {avg_iou:.3f}"
+                )
+                msg_macc = (
+                    f"Segmentation mAcc diffusion (Acc@0.25, {self.n_runs} indep. runs): "
+                    f"{macc_runs} - Mean: {avg_macc:.3f}"
+                )
             else:
-                iou_diffusion = round(self.evaluate_diffusion()[0], 1)
+                iou_diffusion, _, macc_diffusion, _ = self.evaluate_diffusion()
+
                 if self.eval_3d:
-                    msg = f"IoU diffusion (3D protocol): {iou_diffusion}"
+                    msg_iou = f"IoU diffusion (3D protocol): {float(iou_diffusion):.3f}"
+                    msg_macc = (
+                        "Segmentation mAcc diffusion "
+                        f"(3D protocol, Acc@0.25): {float(macc_diffusion):.3f}"
+                    )
                 else:
-                    msg = f"IoU diffusion: {iou_diffusion}"
-            print(msg + "\n")
-            dstf.write(msg + "\n")
+                    msg_iou = f"IoU diffusion: {float(iou_diffusion):.3f}"
+                    msg_macc = (
+                        f"Segmentation mAcc diffusion (Acc@0.25): "
+                        f"{float(macc_diffusion):.3f}"
+                    )
+
+            for msg in (msg_iou, msg_macc):
+                print(msg)
+                dstf.write(msg + "\n")
+            print()
+
         dstf.close()
         self.save_features()
 

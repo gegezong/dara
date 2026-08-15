@@ -243,7 +243,9 @@ __global__ void __launch_bounds__(BLOCK_X *BLOCK_Y) renderCUDA_apply_weights(
     float *__restrict__ weights, const float4 *__restrict__ conic_opacity,
     float *__restrict__ final_T, uint32_t *__restrict__ n_contrib,
     const float *__restrict__ bg_color, const float *__restrict__ image_weights,
-    float *__restrict__ cnt) {
+    float *__restrict__ cnt, const bool enable_ray_gate,
+    const bool enable_core_gate, const float ray_threshold,
+    const float core_coverage) {
   // Identify current tile and associated min/max pixel range.
   auto block = cg::this_thread_block();
   uint32_t horizontal_blocks = (W + BLOCK_X - 1) / BLOCK_X;
@@ -257,39 +259,100 @@ __global__ void __launch_bounds__(BLOCK_X *BLOCK_Y) renderCUDA_apply_weights(
 
   // Check if this thread is associated with a valid pixel or outside.
   bool inside = pix.x < W && pix.y < H;
-  // Done threads can help with fetching, but don't rasterize
-  bool done = !inside;
 
   // Load start/end range of IDs to process in bit sorted list.
   uint2 range =
       ranges[block.group_index().y * horizontal_blocks + block.group_index().x];
   const int rounds = ((range.y - range.x + BLOCK_SIZE - 1) / BLOCK_SIZE);
-  int toDo = range.y - range.x;
 
   // Allocate storage for batches of collectively fetched data.
   __shared__ int collected_id[BLOCK_SIZE];
   __shared__ float2 collected_xy[BLOCK_SIZE];
   __shared__ float4 collected_conic_opacity[BLOCK_SIZE];
 
-  // Initialize helper variables
+  // Load the pixel feature vector once. This matches the original LUDVIG
+  // apply-weights path and is reused by the semantic accumulation pass.
+  float C[CHANNELS] = {0};
+  if (inside) {
+    for (int ch = 0; ch < CHANNELS; ch++) {
+      C[ch] = image_weights[ch * H * W + pix_id];
+    }
+  }
+
+  // -----------------------------------------------------------------------
+  // DARA Ray Gate -- pass 1.
+  // Compute the maximum marginal rendering contribution c_i = alpha_i * T_i
+  // along the complete original ray. Core gating is intentionally NOT used in
+  // this pass so that the ray and projection axes remain independent.
+  // -----------------------------------------------------------------------
+  float max_contrib = 0.0f;
+  if (enable_ray_gate) {
+    bool ray_done = !inside;
+    int ray_toDo = range.y - range.x;
+    float ray_T = 1.0f;
+
+    for (int i = 0; i < rounds; i++, ray_toDo -= BLOCK_SIZE) {
+      int num_done = __syncthreads_count(ray_done);
+      if (num_done == BLOCK_SIZE)
+        break;
+
+      int progress = i * BLOCK_SIZE + block.thread_rank();
+      if (range.x + progress < range.y) {
+        int coll_id = point_list[range.x + progress];
+        collected_id[block.thread_rank()] = coll_id;
+        collected_xy[block.thread_rank()] = points_xy_image[coll_id];
+        collected_conic_opacity[block.thread_rank()] = conic_opacity[coll_id];
+      }
+      block.sync();
+
+      for (int j = 0; !ray_done && j < min(BLOCK_SIZE, ray_toDo); j++) {
+        float2 xy = collected_xy[j];
+        float2 d = {xy.x - pixf.x, xy.y - pixf.y};
+        float4 con_o = collected_conic_opacity[j];
+        float power = -0.5f * (con_o.x * d.x * d.x + con_o.z * d.y * d.y) -
+                      con_o.y * d.x * d.y;
+        if (power > 0.0f)
+          continue;
+
+        float alpha = min(0.99f, con_o.w * exp(power));
+        if (alpha < 1.0f / 255.0f)
+          continue;
+
+        float test_T = ray_T * (1 - alpha);
+        if (test_T < 0.0001f) {
+          ray_done = true;
+          continue;
+        }
+
+        const float contribution = alpha * ray_T;
+        max_contrib = max(max_contrib, contribution);
+        ray_T = test_T;
+      }
+    }
+  }
+
+  // Ensure all threads have completed the optional first pass before shared
+  // memory is reused by the accumulation pass.
+  block.sync();
+
+  // -----------------------------------------------------------------------
+  // Original LUDVIG accumulation pass + optional DARA gates.
+  // If both gates are disabled, the atomic accumulation follows the original
+  // baseline path. Regardless of semantic gating, transmittance is always
+  // updated exactly as in the renderer.
+  // -----------------------------------------------------------------------
+  bool done = !inside;
+  int toDo = range.y - range.x;
   float T = 1.0f;
   uint32_t contributor = 0;
   uint32_t last_contributor = 0;
-  float C[CHANNELS] = {0};
-  for (int ch = 0; ch < CHANNELS; ch++) {
-    C[ch] = image_weights[ch * H * W + pix_id];
-    // if (C[ch] > 0.0f)
-    //   printf("C[%d] = %f\n", ch, C[ch]);
-  }
+  const float core_density_threshold = max(0.0f, 1.0f - core_coverage);
 
-  // Iterate over batches until all done or range is complete
   for (int i = 0; i < rounds; i++, toDo -= BLOCK_SIZE) {
-    // End if entire block votes that it is done rasterizing
     int num_done = __syncthreads_count(done);
     if (num_done == BLOCK_SIZE)
       break;
 
-    // Collectively fetch per-Gaussian data from global to shared
     int progress = i * BLOCK_SIZE + block.thread_rank();
     if (range.x + progress < range.y) {
       int coll_id = point_list[range.x + progress];
@@ -299,13 +362,9 @@ __global__ void __launch_bounds__(BLOCK_X *BLOCK_Y) renderCUDA_apply_weights(
     }
     block.sync();
 
-    // Iterate over current batch
     for (int j = 0; !done && j < min(BLOCK_SIZE, toDo); j++) {
-      // Keep track of current position in range
       contributor++;
 
-      // Resample using conic matrix (cf. "Surface
-      // Splatting" by Zwicker et al., 2001)
       float2 xy = collected_xy[j];
       float2 d = {xy.x - pixf.x, xy.y - pixf.y};
       float4 con_o = collected_conic_opacity[j];
@@ -314,10 +373,7 @@ __global__ void __launch_bounds__(BLOCK_X *BLOCK_Y) renderCUDA_apply_weights(
       if (power > 0.0f)
         continue;
 
-      // Eq. (2) from 3D Gaussian splatting paper.
-      // Obtain alpha by multiplying with Gaussian opacity
-      // and its exponential falloff from mean.
-      // Avoid numerical instabilities (see paper appendix).
+      // Preserve the original LUDVIG alpha computation.
       float alpha = min(0.99f, con_o.w * exp(power));
       if (alpha < 1.0f / 255.0f)
         continue;
@@ -327,40 +383,45 @@ __global__ void __launch_bounds__(BLOCK_X *BLOCK_Y) renderCUDA_apply_weights(
         continue;
       }
 
-      // Eq. (3) from 3D Gaussian splatting paper.
-      for (int ch = 0; ch < CHANNELS; ch++) {
-        atomicAdd(weights + (collected_id[j] * CHANNELS + ch), C[ch] * alpha * T);
-        atomicAdd(cnt + collected_id[j], alpha * T);
+      if (!enable_ray_gate && !enable_core_gate) {
+        // Exact baseline semantic accumulation path.
+        for (int ch = 0; ch < CHANNELS; ch++) {
+          atomicAdd(weights + (collected_id[j] * CHANNELS + ch),
+                    C[ch] * alpha * T);
+          atomicAdd(cnt + collected_id[j], alpha * T);
+        }
+      } else {
+        const float contribution = alpha * T;
+        const bool ray_keep =
+            (!enable_ray_gate) ||
+            (contribution >= ray_threshold * max_contrib);
+
+        // exp(power) is the normalized 2D Gaussian density rho in [0, 1].
+        // kappa controls the theoretical retained core coverage and maps to
+        // density threshold tau_c = 1 - kappa.
+        bool core_keep = true;
+        if (enable_core_gate) {
+          const float density = exp(power);
+          core_keep = density >= core_density_threshold;
+        }
+
+        if (ray_keep && core_keep) {
+          for (int ch = 0; ch < CHANNELS; ch++) {
+            atomicAdd(weights + (collected_id[j] * CHANNELS + ch),
+                      C[ch] * contribution);
+            atomicAdd(cnt + collected_id[j], contribution);
+          }
+        }
       }
 
-      // int _i = (pix_id / W) / 14;
-      // int _j = (pix_id % W) / 14;
-      // int new_id = _i*14 + _j;
-      // int channels = (H/14) * (W/14);
-      
-      // int _i = (pix_id / W) / (H/64); // between 0 and 63
-      // int _j = (pix_id % W) / (W/64); // between 0 and 63
-      // int new_id = _i*64 + _j; // between 0 and 64*64-1 
-      // int channels = 64 * 64;
-      // weights[collected_id[j] * channels + new_id] += alpha*T;
-      // // atomicAdd(weights + collected_id[j] * channels + new_id, alpha*T);
-
+      // IMPORTANT: semantic rejection never changes rendering visibility.
       T = test_T;
-
-      // Keep track of last range entry to update this
-      // pixel.
       last_contributor = contributor;
     }
   }
-  
-  // All threads that treat valid pixel write out their final
-  // rendering data to the frame and auxiliary buffers.
-  // if (inside) {
-  //   final_T[pix_id] = T;
-  //   n_contrib[pix_id] = last_contributor;
-  //   for (int ch = 0; ch < CHANNELS; ch++)
-  //     out_color[ch * H * W + pix_id] = C[ch] + T * bg_color[ch];
-  // }
+
+  // The apply-weights kernel only accumulates features/support. final_T and
+  // n_contrib are kept in the interface for compatibility with the rasterizer.
 }
 
 void APPLY_WEIGHTS::render(const dim3 grid, dim3 block, const uint2 *ranges,
@@ -369,55 +430,69 @@ void APPLY_WEIGHTS::render(const dim3 grid, dim3 block, const uint2 *ranges,
                            const float4 *conic_opacity, float *final_T,
                            uint32_t *n_contrib, const float *bg_color,
                            const float *image_weights, float *cnt,
-                           const int num_channels) {
+                           const int num_channels, const bool enable_ray_gate,
+                           const bool enable_core_gate, const float ray_threshold,
+                           const float core_coverage) {
   if (num_channels == 1) {
     renderCUDA_apply_weights<1><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 2) {
     renderCUDA_apply_weights<2><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 3) {
     renderCUDA_apply_weights<3><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 10) {
     renderCUDA_apply_weights<10><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 20) {
     renderCUDA_apply_weights<20><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 30) {
     renderCUDA_apply_weights<30><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 40) {
     renderCUDA_apply_weights<40><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 50) {
     renderCUDA_apply_weights<50><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 100) {
     renderCUDA_apply_weights<100><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 200) {
     renderCUDA_apply_weights<200><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 256) {
     renderCUDA_apply_weights<256><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else if (num_channels == 512) {
     renderCUDA_apply_weights<512><<<grid, block>>>(
         ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,
-        n_contrib, bg_color, image_weights, cnt);
+        n_contrib, bg_color, image_weights, cnt, enable_ray_gate,
+        enable_core_gate, ray_threshold, core_coverage);
   } else {
     printf("Unsupported number of channels: %d\n", num_channels);
     exit(-1);

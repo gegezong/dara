@@ -75,4 +75,6 @@ void applyWeightsGaussiansCUDA(
     const float tan_fovx, const float tan_fovy, const int image_height,
     const int image_width, const torch::Tensor &sh, const int degree,
     const torch::Tensor &campos, const bool prefiltered,
-    const torch::Tensor &image_weights, torch::Tensor &cnt, const bool debug);
+    const torch::Tensor &image_weights, torch::Tensor &cnt,
+    const bool enable_ray_gate, const bool enable_core_gate,
+    const float ray_threshold, const float core_coverage, const bool debug);

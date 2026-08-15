@@ -6,7 +6,15 @@ from .image import resize
 
 @torch.no_grad()
 def uplifting(
-    loader, gaussian, resolution=None, prune_gaussians=None, min_gaussians=400000
+    loader,
+    gaussian,
+    resolution=None,
+    prune_gaussians=None,
+    min_gaussians=400000,
+    ray_gate=True,
+    core_gate=True,
+    ray_threshold=0.10,
+    core_coverage=0.80,
 ):
     """
     Performs 2D-to-3D uplifting by weighted aggregation of pixel features.
@@ -52,7 +60,22 @@ def uplifting(
             )
         if resolution and feat.shape[-1] != resolution[-1]:
             feat = resize(feat, resolution)
-        gaussian.apply_weights(cam, features_3d, weights, feat.cuda())
+        gaussian.apply_weights(
+            cam,
+            features_3d,
+            weights,
+            feat.cuda(),
+            ray_gate=ray_gate,
+            core_gate=core_gate,
+            ray_threshold=ray_threshold,
+            core_coverage=core_coverage,
+        )
+    support = weights.squeeze()
+    nonzero_support = int((support > 0).sum().item())
+    print(
+        f"[DARA] semantic support: {nonzero_support}/{len(support)} Gaussians have non-zero support "
+        f"({100.0 * nonzero_support / max(len(support), 1):.2f}%)."
+    )
     features_3d /= weights + 1e-8
     keep = None
     total_time = time.time() - t0

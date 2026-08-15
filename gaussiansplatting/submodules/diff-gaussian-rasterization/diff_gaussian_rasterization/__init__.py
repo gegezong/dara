@@ -320,6 +320,10 @@ class GaussianRasterizer(nn.Module):
         cov3Ds_precomp=None,
         cnt=None,
         image_weights=None,
+        ray_gate=True,
+        core_gate=True,
+        ray_threshold=0.10,
+        core_coverage=0.80,
     ):
         assert weights is not None
         assert cnt is not None
@@ -358,6 +362,10 @@ class GaussianRasterizer(nn.Module):
             raster_settings.prefiltered,
             image_weights,
             cnt,
+            bool(ray_gate),
+            bool(core_gate),
+            float(ray_threshold),
+            float(core_coverage),
             raster_settings.debug,
         )
 
