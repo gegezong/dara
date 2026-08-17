@@ -32,8 +32,12 @@ class LUDVIGUplift(LUDVIGBase):
         self.dara_config = {
             'ray_gate': bool(dara_cfg.get('ray_gate', True)),
             'core_gate': bool(dara_cfg.get('core_gate', True)),
-            'ray_threshold': float(dara_cfg.get('ray_threshold', 0.10)),
-            'core_coverage': float(dara_cfg.get('core_coverage', 0.80)),
+            'ray_threshold': float(dara_cfg.get('ray_threshold', 0.30)),
+            'core_coverage': float(dara_cfg.get('core_coverage', 0.40)),
+            'ray_min_support': 5,
+            'ray_floor': 0.05,
+            'core_min_support': 6,
+            'support_fallback': True,
         }
 
         cli_mode = getattr(cfg, 'dara_mode', None)
@@ -68,9 +72,9 @@ class LUDVIGUplift(LUDVIGBase):
         # Automatically isolate outputs for different DARA modes / thresholds.
         # Examples:
         #   baseline/
-        #   ray_t010/
-        #   core_k080/
-        #   dual_t010_k080/
+        #   ray_t030_sp/
+        #   core_k040_sp/
+        #   dual_t030_k040_sp/
         def _fmt_ablation_value(value):
             return f"{int(round(float(value) * 100)):03d}"
 
@@ -78,16 +82,16 @@ class LUDVIGUplift(LUDVIGBase):
             experiment_name = 'baseline'
         elif dara_mode == 'ray-only':
             experiment_name = (
-                f"ray_t{_fmt_ablation_value(self.dara_config['ray_threshold'])}"
+                f"ray_t{_fmt_ablation_value(self.dara_config['ray_threshold'])}_sp"
             )
         elif dara_mode == 'core-only':
             experiment_name = (
-                f"core_k{_fmt_ablation_value(self.dara_config['core_coverage'])}"
+                f"core_k{_fmt_ablation_value(self.dara_config['core_coverage'])}_sp"
             )
         else:
             experiment_name = (
                 f"dual_t{_fmt_ablation_value(self.dara_config['ray_threshold'])}"
-                f"_k{_fmt_ablation_value(self.dara_config['core_coverage'])}"
+                f"_k{_fmt_ablation_value(self.dara_config['core_coverage'])}_sp"
             )
 
         self.dara_config['experiment_name'] = experiment_name

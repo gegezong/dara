@@ -107,11 +107,13 @@ namespace CudaRasterizer
             const float* image_weights,
             int* radii = nullptr,
             float* cnt = nullptr,
+            float* ray_cutoff = nullptr,
+            int* core_support_count = nullptr,
             const int num_channels = 3,
             const bool enable_ray_gate = true,
             const bool enable_core_gate = true,
-            const float ray_threshold = 0.10f,
-            const float core_coverage = 0.80f,
+            const float ray_threshold = 0.30f,
+            const float core_coverage = 0.40f,
             bool debug = false);
     };
 }

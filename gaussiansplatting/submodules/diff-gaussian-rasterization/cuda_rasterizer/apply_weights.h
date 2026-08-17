@@ -50,6 +50,8 @@ namespace APPLY_WEIGHTS
 		const float* bg_color,
 		const float* image_weights,
 		float *cnt,
+		float *ray_cutoff,
+		int *core_support_count,
 		const int num_channels,
 		const bool enable_ray_gate,
 		const bool enable_core_gate,

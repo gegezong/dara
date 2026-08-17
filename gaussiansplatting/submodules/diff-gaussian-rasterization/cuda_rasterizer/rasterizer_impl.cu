@@ -350,7 +350,8 @@ void CudaRasterizer::Rasterizer::apply_weights(
     const float *cov3D_precomp, const float *viewmatrix,
     const float *projmatrix, const float *cam_pos, const float tan_fovx,
     float tan_fovy, const bool prefiltered, const float *image_weights,
-    int *radii, float *cnt, const int num_channels, const bool enable_ray_gate,
+    int *radii, float *cnt, float *ray_cutoff, int *core_support_count,
+    const int num_channels, const bool enable_ray_gate,
     const bool enable_core_gate, const float ray_threshold,
     const float core_coverage, bool debug) {
   const float focal_y = height / (2.0f * tan_fovy);
@@ -443,8 +444,9 @@ void CudaRasterizer::Rasterizer::apply_weights(
                  tile_grid, block, imgState.ranges, binningState.point_list,
                  width, height, geomState.means2D, feature_ptr,
                  geomState.conic_opacity, imgState.accum_alpha,
-                 imgState.n_contrib, background, image_weights, cnt,
-                 num_channels, enable_ray_gate, enable_core_gate, ray_threshold,
+                 imgState.n_contrib, background, image_weights, cnt, ray_cutoff,
+                 core_support_count, num_channels, enable_ray_gate,
+                 enable_core_gate, ray_threshold,
                  core_coverage),
              debug);
 }

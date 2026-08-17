@@ -4,6 +4,8 @@ import torch.nn.functional as F
 import numpy as np
 import torch
 import json
+import argparse
+from pathlib import Path
 
 nyu40_dict = {
     0: "unlabeled", 1: "wall", 2: "floor", 3: "cabinet", 4: "bed", 5: "chair",
@@ -92,8 +94,94 @@ def calculate_metrics(gt, pred, total_classes):
 
     return ious, mean_iou, accuracy, mean_class_accuracy
 
+
+def _fmt_ablation_value(value):
+    return f"{int(round(float(value) * 100)):03d}"
+
+
+def get_dara_experiment_name(mode, ray_threshold, core_coverage, support_fallback=True):
+    """Match the experiment-directory naming used by ludvig_uplift.py."""
+    if mode == "baseline":
+        return "baseline"
+
+    suffix = "_sp" if support_fallback else ""
+    if mode == "ray":
+        return f"ray_t{_fmt_ablation_value(ray_threshold)}{suffix}"
+    if mode == "core":
+        return f"core_k{_fmt_ablation_value(core_coverage)}{suffix}"
+    if mode == "dual":
+        return (
+            f"dual_t{_fmt_ablation_value(ray_threshold)}"
+            f"_k{_fmt_ablation_value(core_coverage)}{suffix}"
+        )
+    raise ValueError(f"Unsupported DARA mode: {mode}")
+
+
 if __name__ == "__main__":
-    scene_list = [  'scene0000_00', 'scene0062_00', 'scene0070_00', 'scene0097_00', 'scene0140_00', 'scene0200_00', 'scene0347_00', 'scene0400_00', 'scene0590_00', 'scene0645_00']
+    project_root = Path(__file__).resolve().parents[1]
+    default_text_features = project_root / "assets" / "text_features.json"
+
+    parser = argparse.ArgumentParser(
+        description="Evaluate ScanNet features from a DARA experiment directory."
+    )
+    parser.add_argument(
+        "--scene",
+        nargs="+",
+        default=["scene0070_00"],
+        # default=[ 'scene0000_00', 'scene0062_00', 'scene0070_00', 'scene0097_00', 'scene0140_00', 'scene0200_00', 'scene0347_00', 'scene0400_00', 'scene0590_00', 'scene0645_00'],
+        help="ScanNet scene name(s). Default: scene0062_00",
+    )
+    parser.add_argument(
+        "--mode",
+        choices=["baseline", "ray", "core", "dual"],
+        default="dual",
+        help="DARA mode. Default: dual",
+    )
+    parser.add_argument(
+        "--ray_threshold",
+        type=float,
+        default=0.30,
+        help="Ray relative threshold used to construct the experiment name. Default: 0.30",
+    )
+    parser.add_argument(
+        "--core_coverage",
+        type=float,
+        default=0.40,
+        help="Core coverage kappa used to construct the experiment name. Default: 0.40",
+    )
+    parser.add_argument(
+        "--fixed",
+        action="store_true",
+        help="Evaluate an old fixed-gate experiment without the '_sp' suffix.",
+    )
+    parser.add_argument(
+        "--exp_name",
+        type=str,
+        default=None,
+        help="Exact experiment directory name. Overrides --mode/threshold naming.",
+    )
+    parser.add_argument(
+        "--text_features",
+        type=str,
+        default=str(default_text_features),
+        help="Path to text_features.json. Default: <DARA>/assets/text_features.json",
+    )
+    args = parser.parse_args()
+
+    scene_list = args.scene
+
+    if args.exp_name is not None:
+        experiment_name = args.exp_name
+    else:
+        experiment_name = get_dara_experiment_name(
+            args.mode,
+            args.ray_threshold,
+            args.core_coverage,
+            support_fallback=not args.fixed,
+        )
+
+    print(f"[ScanNet Eval] experiment: {experiment_name}")
+    print(f"[ScanNet Eval] scenes: {', '.join(scene_list)}")
 
     siou = 0
     sacc = 0
@@ -122,8 +210,9 @@ if __name__ == "__main__":
         updated_gt_labels = torch.from_numpy(updated_labels.astype(np.int64)).cuda()
 
         # (4) load gaussian ply file
-        model_path = f"logs/ScanNet/{scan_name}/"
-        ply_path = os.path.join(data_dir, f"gs/point_cloud/iteration_30000/point_cloud.ply")
+        model_path = os.path.join("logs", "ScanNet", scan_name, experiment_name)
+        feature_path = os.path.join(model_path, "features.npy")
+        ply_path = os.path.join(data_dir, "gs/point_cloud/iteration_30000/point_cloud.ply")
         ply_data = PlyData.read(ply_path)
         vertex_data = ply_data['vertex'].data
         # NOTE Filter out points based on their opacity values.
@@ -131,10 +220,28 @@ if __name__ == "__main__":
         updated_gt_labels[ignored_pts] = 0
         print(f"Ignoring {ignored_pts.sum()} points out of {len(ignored_pts)}")
 
-        lang_feat = torch.from_numpy(np.load(os.path.join(model_path, f"features.npy"))).cuda().to(torch.float32)
+        if not os.path.isfile(feature_path):
+            scene_root = os.path.join("logs", "ScanNet", scan_name)
+            candidates = []
+            if os.path.isdir(scene_root):
+                for name in sorted(os.listdir(scene_root)):
+                    candidate = os.path.join(scene_root, name, "features.npy")
+                    if os.path.isfile(candidate):
+                        candidates.append(candidate)
+            msg = [
+                f"Feature file not found: {feature_path}",
+                f"Requested experiment: {experiment_name}",
+            ]
+            if candidates:
+                msg.append("Available feature files:")
+                msg.extend([f"  - {p}" for p in candidates])
+            raise FileNotFoundError("\n".join(msg))
+
+        print(f"[ScanNet Eval] loading features: {feature_path}")
+        lang_feat = torch.from_numpy(np.load(feature_path)).cuda().to(torch.float32)
 
         # (6) load query text feat.
-        with open('/home/juliette/OpenGaussian/assets/text_features.json', 'r') as f:
+        with open(args.text_features, 'r') as f:
             data_loaded = json.load(f)
         all_texts = list(data_loaded.keys())
         text_features = torch.from_numpy(np.array(list(data_loaded.values()))).to(torch.float32)  # [num_text, 512]

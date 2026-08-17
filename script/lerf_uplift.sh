@@ -1,8 +1,8 @@
 #!/bin/bash
 scene=$1
 mode=${2:-dual}
-ray_threshold=${3:-0.10}
-core_coverage=${4:-0.80}
+ray_threshold=${3:-0.30}
+core_coverage=${4:-0.40}
 
 it="30000"
 src_path="lerf_ovs"
@@ -25,9 +25,9 @@ k_tag=$(fmt_param "$core_coverage")
 
 case "$mode" in
     baseline) exp_name="baseline" ;;
-    ray)      exp_name="ray_t${t_tag}" ;;
-    core)     exp_name="core_k${k_tag}" ;;
-    dual)     exp_name="dual_t${t_tag}_k${k_tag}" ;;
+    ray)      exp_name="ray_t${t_tag}_sp" ;;
+    core)     exp_name="core_k${k_tag}_sp" ;;
+    dual)     exp_name="dual_t${t_tag}_k${k_tag}_sp" ;;
     *)
         echo "Error: mode must be baseline | ray | core | dual"
         exit 1

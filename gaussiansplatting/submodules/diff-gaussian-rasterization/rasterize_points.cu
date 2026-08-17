@@ -203,6 +203,22 @@ void applyWeightsGaussiansCUDA(
   torch::Tensor radii =
       torch::full({P}, 0, means3D.options().dtype(torch::kInt32));
 
+  // DARA support-preserving fallback buffers, scoped to this camera view.
+  // Ray stores one absolute contribution cutoff per pixel. Core stores one
+  // effective core-pixel count per Gaussian. They are only allocated when the
+  // corresponding gate is enabled.
+  torch::Tensor ray_cutoff = enable_ray_gate
+      ? torch::zeros({H * W}, float_opts)
+      : torch::empty({0}, float_opts);
+  torch::Tensor core_support_count = enable_core_gate
+      ? torch::zeros({P}, int_opts)
+      : torch::empty({0}, int_opts);
+  float *ray_cutoff_ptr =
+      enable_ray_gate ? ray_cutoff.contiguous().data_ptr<float>() : nullptr;
+  int *core_support_count_ptr = enable_core_gate
+      ? core_support_count.contiguous().data_ptr<int>()
+      : nullptr;
+
   torch::Device device(torch::kCUDA);
   torch::TensorOptions options(torch::kByte);
   torch::Tensor geomBuffer = torch::empty({0}, options.device(device));
@@ -231,7 +247,8 @@ void applyWeightsGaussiansCUDA(
         campos.contiguous().data<float>(), tan_fovx, tan_fovy, prefiltered,
         image_weights.contiguous().data<float>(),
         radii.contiguous().data_ptr<int>(), cnt.contiguous().data_ptr<float>(),
-        num_channels, enable_ray_gate, enable_core_gate, ray_threshold,
+        ray_cutoff_ptr, core_support_count_ptr, num_channels, enable_ray_gate,
+        enable_core_gate, ray_threshold,
         core_coverage, debug);
   }
 }

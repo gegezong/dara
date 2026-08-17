@@ -678,8 +678,8 @@ class GaussianModel:
         image_weights,
         ray_gate=True,
         core_gate=True,
-        ray_threshold=0.10,
-        core_coverage=0.80,
+        ray_threshold=0.30,
+        core_coverage=0.40,
     ):
         rasterizer = camera2rasterizer(
             camera, torch.tensor([0.0, 0.0, 0.0], dtype=torch.float32, device="cuda")

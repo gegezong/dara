@@ -322,8 +322,8 @@ class GaussianRasterizer(nn.Module):
         image_weights=None,
         ray_gate=True,
         core_gate=True,
-        ray_threshold=0.10,
-        core_coverage=0.80,
+        ray_threshold=0.30,
+        core_coverage=0.40,
     ):
         assert weights is not None
         assert cnt is not None

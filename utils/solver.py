@@ -13,8 +13,8 @@ def uplifting(
     min_gaussians=400000,
     ray_gate=True,
     core_gate=True,
-    ray_threshold=0.10,
-    core_coverage=0.80,
+    ray_threshold=0.30,
+    core_coverage=0.40,
 ):
     """
     Performs 2D-to-3D uplifting by weighted aggregation of pixel features.
