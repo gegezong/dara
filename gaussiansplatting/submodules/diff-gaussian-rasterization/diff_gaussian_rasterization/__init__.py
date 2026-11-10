@@ -324,6 +324,9 @@ class GaussianRasterizer(nn.Module):
         core_gate=True,
         ray_threshold=0.30,
         core_coverage=0.40,
+        implementation="legacy",
+        ray_absolute=0.0,
+        stats=None,
     ):
         assert weights is not None
         assert cnt is not None
@@ -369,4 +372,27 @@ class GaussianRasterizer(nn.Module):
             raster_settings.debug,
         )
 
+        if implementation == "strict_v1":
+            if not hasattr(_C, "apply_weights_v2"):
+                raise RuntimeError("strict_v1 needs the audited local CUDA extension; rebuild it.")
+            if not (0 <= ray_threshold <= 1 and 0 <= ray_absolute <= 1 and 0 < core_coverage <= 1):
+                raise ValueError("Invalid DARA thresholds")
+            n, c = means3D.shape[0], image_weights.shape[0]
+            if weights.shape != (n, c) or cnt.shape != (n, 1):
+                raise ValueError("Expected accumulator [N,C] and support [N,1]")
+            if image_weights.shape != (c, raster_settings.image_height, raster_settings.image_width):
+                raise ValueError("Pixel features must match camera [C,H,W]")
+            if c not in (1, 2, 3, 10, 20, 30, 40, 50, 100, 200, 256, 512):
+                raise ValueError("Unsupported rasterizer feature channel count")
+            for tensor in (weights, cnt, image_weights):
+                if tensor.dtype != torch.float32 or not tensor.is_cuda or not tensor.is_contiguous():
+                    raise ValueError("CUDA accumulators and pixels must be contiguous float32")
+            if stats is None:
+                stats = torch.zeros(6, dtype=torch.int64, device=means3D.device)
+            if stats.shape != (6,) or stats.dtype != torch.int64 or not stats.is_cuda or not stats.is_contiguous():
+                raise ValueError("stats must be contiguous CUDA int64[6]")
+            _C.apply_weights_v2(*args, True, float(ray_absolute), stats)
+            return stats
+        if implementation != "legacy":
+            raise ValueError("Unknown DARA implementation: " + implementation)
         _C.apply_weights(*args)

@@ -353,7 +353,8 @@ void CudaRasterizer::Rasterizer::apply_weights(
     int *radii, float *cnt, float *ray_cutoff, int *core_support_count,
     const int num_channels, const bool enable_ray_gate,
     const bool enable_core_gate, const float ray_threshold,
-    const float core_coverage, bool debug) {
+    const float core_coverage, bool debug, const bool strict,
+    const float ray_absolute, unsigned long long* stats) {
   const float focal_y = height / (2.0f * tan_fovy);
   const float focal_x = width / (2.0f * tan_fovx);
 
@@ -447,6 +448,6 @@ void CudaRasterizer::Rasterizer::apply_weights(
                  imgState.n_contrib, background, image_weights, cnt, ray_cutoff,
                  core_support_count, num_channels, enable_ray_gate,
                  enable_core_gate, ray_threshold,
-                 core_coverage),
+                 core_coverage, strict, ray_absolute, stats),
              debug);
 }

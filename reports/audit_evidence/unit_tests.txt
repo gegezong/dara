@@ -1,0 +1,15 @@
+test_config_exact_identity_validation (test_dara_gate.CPUContract.test_config_exact_identity_validation) ... ok
+test_filter_ties_small_scene_and_zero_support (test_dara_gate.CPUContract.test_filter_ties_small_scene_and_zero_support) ... ok
+test_random_overlap_theorem (test_dara_gate.CPUContract.test_random_overlap_theorem) ... ok
+test_safe_normalization_and_channel_axis (test_dara_gate.CPUContract.test_safe_normalization_and_channel_axis) ... ok
+test_all_modes_anisotropy_rotation_full_ray_max (test_dara_gate.CUDAContract.test_all_modes_anisotropy_rotation_full_ray_max) ... ok
+test_alpha_cutoff_and_early_termination (test_dara_gate.CUDAContract.test_alpha_cutoff_and_early_termination) ... ok
+test_core_no_fallback_and_redundancy (test_dara_gate.CUDAContract.test_core_no_fallback_and_redundancy) ... ok
+test_multiple_pass_absolute_inclusive_and_occlusion (test_dara_gate.CUDAContract.test_multiple_pass_absolute_inclusive_and_occlusion) ... ok
+test_multiview_solver_and_no_geometry_mutation (test_dara_gate.CUDAContract.test_multiview_solver_and_no_geometry_mutation) ... ok
+test_support_channel_invariant_and_legacy_bug_preserved (test_dara_gate.CUDAContract.test_support_channel_invariant_and_legacy_bug_preserved) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 26.378s
+
+OK

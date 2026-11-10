@@ -1,0 +1,7 @@
+{
+  "head": "a0949b5bc4854a6826d119810998b29e1b2c07ae",
+  "snapshot": "/tmp/dara_pre_audit_20261110.tar.gz",
+  "sha256": "bde76ccdab83e1b493e55f2d1857bfd24d2afc0a00fbc3de1d3b034305fc2659",
+  "note": "Includes pre-existing tracked modifications and untracked source files; excludes ignored datasets/models/logs.",
+  "workspace_snapshot": "archive/audit/dara_pre_audit_20261110.tar.gz"
+}

@@ -13,9 +13,12 @@ from skimage import filters
 class GraphDiffusionCLIP(GraphDiffusion):
 
     def __init__(
-        self, *args, load_dino, relev, reg_bandwidth=None, logreg=None, **kwargs
+        self, *args, load_dino, relev, reg_bandwidth=None, logreg=None,
+        reliable_support=None, dino_features=None, **kwargs
     ):
         super().__init__(*args, **kwargs)
+        self.reliable_support = reliable_support
+        self.dino_features = dino_features
         self.load_dino = load_dino
         self.relev = relev
         self.reg_bandwidth = reg_bandwidth
@@ -55,7 +58,10 @@ class GraphDiffusionCLIP(GraphDiffusion):
         return self.energy_fn(self.similarities, self.feature_bandwidth)
 
     def precompute_weights(self):
-        dinov2_features = torch.from_numpy(np.load(self.load_dino)).cuda()
+        dinov2_features = (self.dino_features if self.dino_features is not None
+                           else torch.from_numpy(np.load(self.load_dino)).cuda())
+        if len(dinov2_features) != len(self.gaussian._xyz):
+            raise ValueError('DINO rows must match graph Gaussian indices')
         dinov2_features = self.normalize_features(dinov2_features)
         self.precompute_similarities(dinov2_features)
         if self.logreg:
@@ -83,6 +89,11 @@ class GraphDiffusionCLIP(GraphDiffusion):
             self.probas = (2-2*self.probas)**.5
 
     def compute_Z(self):
+        if self.reliable_support is not None:
+            support = self.reliable_support.reshape(-1, 1)
+            if len(support) != len(self.gaussian._xyz) or not torch.isfinite(support).all() or (support < 0).any():
+                raise ValueError('Invalid reliable graph support')
+            return support / max(len(self.cameras), 1)
         feat_3d = torch.ones_like(self.gaussian._xyz)
         weights = torch.zeros_like(self.gaussian._opacity)
         feat_2d = torch.ones_like(self.render_fn(feat_3d, self.cameras[0]))

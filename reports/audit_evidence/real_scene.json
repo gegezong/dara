@@ -1,0 +1,162 @@
+{
+  "scene": "dataset/lerf_ovs/figurines/gs/point_cloud/iteration_30000/point_cloud.ply",
+  "source_sha256": "0cbf033e4cd85d8a4ccec95542a648dfdf915d3ade039bb2f0f2814d33d430ea",
+  "probe": "synthetic XY+constant maps on real geometry/cameras, not CLIP/DINO or IoU",
+  "resolution": [
+    96,
+    128
+  ],
+  "extension": "/remote-home/yxy/DARA/gaussiansplatting/submodules/diff-gaussian-rasterization/diff_gaussian_rasterization/_C.cpython-311-x86_64-linux-gnu.so",
+  "extension_sha256": "04ed39fe260e584a2bf72f5dcffbec8ec26f7c51c9541879d0e53a4e0657601c",
+  "torch": "2.5.1+cu118",
+  "cuda": "11.8",
+  "geometry_unchanged": true,
+  "rgb_bitwise_unchanged": true,
+  "runs": [
+    {
+      "implementation": "strict_v1",
+      "counts": {
+        "associations": 3445367,
+        "ray_pass": 3445367,
+        "core_pass": 3445367,
+        "dual_pass": 3445367,
+        "ray_pass_core_reject": 0,
+        "weight_exceeds_rho": 0
+      },
+      "views": [
+        "frame_00001",
+        "frame_00002",
+        "frame_00003"
+      ],
+      "nonzero_support": 61115,
+      "input_gaussians": 614510,
+      "semantic_gaussians": 307255,
+      "core_redundant_by_bound": false,
+      "geometry_sha256": "5d088c7200affe178be23408cbc18c72e7b9cbfaf98cc38591bd62ec77942ad9",
+      "mode": "baseline",
+      "tau_r": 0.3,
+      "tau_a": 0.01,
+      "kappa": 0.4,
+      "support_sum": 36851.2109375,
+      "finite": true,
+      "retained": 307255,
+      "zero_support_feature_max": 0.0
+    },
+    {
+      "implementation": "strict_v1",
+      "counts": {
+        "associations": 3445367,
+        "ray_pass": 191313,
+        "core_pass": 3445367,
+        "dual_pass": 191313,
+        "ray_pass_core_reject": 0,
+        "weight_exceeds_rho": 0
+      },
+      "views": [
+        "frame_00001",
+        "frame_00002",
+        "frame_00003"
+      ],
+      "nonzero_support": 9329,
+      "input_gaussians": 614510,
+      "semantic_gaussians": 307255,
+      "core_redundant_by_bound": false,
+      "geometry_sha256": "5d088c7200affe178be23408cbc18c72e7b9cbfaf98cc38591bd62ec77942ad9",
+      "mode": "ray",
+      "tau_r": 0.3,
+      "tau_a": 0.01,
+      "kappa": 0.4,
+      "support_sum": 19976.998046875,
+      "finite": true,
+      "retained": 307255,
+      "zero_support_feature_max": 0.0
+    },
+    {
+      "implementation": "strict_v1",
+      "counts": {
+        "associations": 3445367,
+        "ray_pass": 3445367,
+        "core_pass": 356881,
+        "dual_pass": 356881,
+        "ray_pass_core_reject": 3088486,
+        "weight_exceeds_rho": 0
+      },
+      "views": [
+        "frame_00001",
+        "frame_00002",
+        "frame_00003"
+      ],
+      "nonzero_support": 33407,
+      "input_gaussians": 614510,
+      "semantic_gaussians": 307255,
+      "core_redundant_by_bound": false,
+      "geometry_sha256": "5d088c7200affe178be23408cbc18c72e7b9cbfaf98cc38591bd62ec77942ad9",
+      "mode": "core",
+      "tau_r": 0.3,
+      "tau_a": 0.01,
+      "kappa": 0.4,
+      "support_sum": 10409.4658203125,
+      "finite": true,
+      "retained": 307255,
+      "zero_support_feature_max": 0.0
+    },
+    {
+      "implementation": "strict_v1",
+      "counts": {
+        "associations": 3445367,
+        "ray_pass": 191313,
+        "core_pass": 356881,
+        "dual_pass": 55903,
+        "ray_pass_core_reject": 135410,
+        "weight_exceeds_rho": 0
+      },
+      "views": [
+        "frame_00001",
+        "frame_00002",
+        "frame_00003"
+      ],
+      "nonzero_support": 6323,
+      "input_gaussians": 614510,
+      "semantic_gaussians": 307255,
+      "core_redundant_by_bound": false,
+      "geometry_sha256": "5d088c7200affe178be23408cbc18c72e7b9cbfaf98cc38591bd62ec77942ad9",
+      "mode": "dual",
+      "tau_r": 0.3,
+      "tau_a": 0.01,
+      "kappa": 0.4,
+      "support_sum": 7625.748046875,
+      "finite": true,
+      "retained": 307255,
+      "zero_support_feature_max": 0.0
+    },
+    {
+      "implementation": "strict_v1",
+      "counts": {
+        "associations": 3445367,
+        "ray_pass": 1414,
+        "core_pass": 356881,
+        "dual_pass": 1414,
+        "ray_pass_core_reject": 0,
+        "weight_exceeds_rho": 0
+      },
+      "views": [
+        "frame_00001",
+        "frame_00002",
+        "frame_00003"
+      ],
+      "nonzero_support": 101,
+      "input_gaussians": 614510,
+      "semantic_gaussians": 307255,
+      "core_redundant_by_bound": true,
+      "geometry_sha256": "5d088c7200affe178be23408cbc18c72e7b9cbfaf98cc38591bd62ec77942ad9",
+      "mode": "overlap",
+      "tau_r": 0.3,
+      "tau_a": 0.6,
+      "kappa": 0.4,
+      "support_sum": 1030.674560546875,
+      "finite": true,
+      "retained": 307255,
+      "zero_support_feature_max": 0.0
+    }
+  ]
+}

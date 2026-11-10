@@ -56,7 +56,8 @@ namespace APPLY_WEIGHTS
 		const bool enable_ray_gate,
 		const bool enable_core_gate,
 		const float ray_threshold,
-		const float core_coverage);
+		const float core_coverage, const bool strict,
+        const float ray_absolute, unsigned long long* stats);
 }
 
 

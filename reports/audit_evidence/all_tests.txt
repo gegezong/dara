@@ -1,0 +1,28 @@
+test_config_exact_identity_validation (test_dara_gate.CPUContract.test_config_exact_identity_validation) ... ok
+test_filter_ties_small_scene_and_zero_support (test_dara_gate.CPUContract.test_filter_ties_small_scene_and_zero_support) ... ok
+test_random_overlap_theorem (test_dara_gate.CPUContract.test_random_overlap_theorem) ... ok
+test_safe_normalization_and_channel_axis (test_dara_gate.CPUContract.test_safe_normalization_and_channel_axis) ... ok
+test_all_modes_anisotropy_rotation_full_ray_max (test_dara_gate.CUDAContract.test_all_modes_anisotropy_rotation_full_ray_max) ... ok
+test_alpha_cutoff_and_early_termination (test_dara_gate.CUDAContract.test_alpha_cutoff_and_early_termination) ... ok
+test_complete_ray_across_cuda_batches (test_dara_gate.CUDAContract.test_complete_ray_across_cuda_batches) ... ok
+test_core_no_fallback_and_redundancy (test_dara_gate.CUDAContract.test_core_no_fallback_and_redundancy) ... ok
+test_legacy_fallbacks_remain_separate (test_dara_gate.CUDAContract.test_legacy_fallbacks_remain_separate) ... ok
+test_multiple_pass_absolute_inclusive_and_occlusion (test_dara_gate.CUDAContract.test_multiple_pass_absolute_inclusive_and_occlusion) ... ok
+test_multiview_solver_and_no_geometry_mutation (test_dara_gate.CUDAContract.test_multiview_solver_and_no_geometry_mutation) ... ok
+test_off_axis_projected_covariance (test_dara_gate.CUDAContract.test_off_axis_projected_covariance) ... ok
+test_support_channel_invariant_and_legacy_bug_preserved (test_dara_gate.CUDAContract.test_support_channel_invariant_and_legacy_bug_preserved) ... ok
+test_config_to_saved_bundle_graph_and_evaluation_render (test_dara_pipeline.PipelineContract.test_config_to_saved_bundle_graph_and_evaluation_render) ... [DARA] mode=dual | ray_gate=True (tau_r=0.3000) | core_gate=True (kappa=0.4000)
+[DARA] output directory: /tmp/tmpbcqijr3m/synthetic/dino/strict_v1_69a2b2aee6af
+Uplifting features...
+Total time for preprocessing + uplifting 2 images: 0s
+Number of positive nodes per prompt at graph initialization: [1, 1]
+Generating edges from point cloud...
+0/12 | Elapsed: 00:00s | Querying 3 euclidean neighbors for each of the 12 Gaussians.12/12 | Elapsed: 00:00s | Querying 3 euclidean neighbors for each of the 12 Gaussians.
+/remote-home/yxy/DARA/diffusion/base.py:159: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at ../aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  A = A_coo.to_sparse_csr()
+ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 5.719s
+
+OK

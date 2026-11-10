@@ -40,6 +40,12 @@ class LUDVIGUplift(LUDVIGBase):
             'support_fallback': True,
         }
 
+        implementation = getattr(cfg, 'dara_implementation', None) or dara_cfg.get('implementation', 'legacy')
+        if implementation not in ('legacy', 'strict_v1'):
+            raise ValueError('Unknown DARA implementation: ' + implementation)
+        self.implementation = implementation
+        if implementation == 'strict_v1' and load_ply:
+            raise ValueError('strict_v1 must uplift on the original full 3DGS, without --load_ply')
         cli_mode = getattr(cfg, 'dara_mode', None)
         if cli_mode is not None:
             mode_map = {
@@ -94,6 +100,10 @@ class LUDVIGUplift(LUDVIGBase):
                 f"_k{_fmt_ablation_value(self.dara_config['core_coverage'])}_sp"
             )
 
+        if self.implementation == 'strict_v1':
+            from utils.dara_gate import strict_config
+            self.dara_config = strict_config(dara_cfg, cfg)
+            experiment_name = self.dara_config['experiment_name']
         self.dara_config['experiment_name'] = experiment_name
         self.config['dara'] = dict(self.dara_config)
 
@@ -118,6 +128,8 @@ class LUDVIGUplift(LUDVIGBase):
         if self.config.get("feature", None) is None:
             return
         elif isinstance(self.config.feature, str):
+            if self.implementation == 'strict_v1':
+                raise ValueError('strict_v1 cannot relabel cached historical features; extract pixel features anew')
             feature_path = os.path.join(self.config.dst_dir, self.scene, self.config.feature)
             print("Loading features from", feature_path)
             self.features = torch.from_numpy(np.load(feature_path)).cuda()
@@ -139,7 +151,7 @@ class LUDVIGUplift(LUDVIGBase):
             **self.config.feature,
         )
         loader = iter(dataset)
-        features, _ = uplifting(
+        result = uplifting(
             loader,
             self.gaussian,
             prune_gaussians=self.config.get("prune_gaussians", None),
@@ -147,7 +159,13 @@ class LUDVIGUplift(LUDVIGBase):
             core_gate=self.dara_config['core_gate'],
             ray_threshold=self.dara_config['ray_threshold'],
             core_coverage=self.dara_config['core_coverage'],
+            implementation=self.implementation,
+            ray_absolute=self.dara_config.get('ray_absolute', 0.0),
+            return_audit=self.implementation == 'strict_v1',
         )
+        features, self.semantic_indices = result[:2]
+        if self.implementation == 'strict_v1':
+            self.uplift_audit = result[2]
         if self.config.get('normalize', False):
             print("l2-normalizing uplifted features.")
             features /= features.norm(dim=1, keepdim=True) + 1e-6
@@ -160,8 +178,23 @@ class LUDVIGUplift(LUDVIGBase):
     def save(self):
         """Save features and visualizations or run evaluation if specified in configuration."""
         os.makedirs(self.logdir, exist_ok=True)
+        if self.implementation == 'strict_v1':
+            import json
+            import hashlib
+            import diff_gaussian_rasterization as rasterizer
+            audit = dict(self.uplift_audit)
+            support = audit.pop('support')
+            np.save(os.path.join(self.logdir, 'support.npy'), support.cpu().numpy())
+            np.save(os.path.join(self.logdir, 'semantic_indices.npy'), self.semantic_indices.cpu().numpy())
+            audit['dara'] = dict(self.dara_config)
+            audit['extension_path'] = rasterizer._C.__file__
+            with open(audit['extension_path'], 'rb') as binary:
+                audit['extension_sha256'] = hashlib.sha256(binary.read()).hexdigest()
+            with open(os.path.join(self.logdir, 'audit.json'), 'w') as out:
+                json.dump(audit, out, indent=2)
         cfg_path = os.path.join(self.logdir, "config.yaml")
-        yaml.dump(self.config, open(cfg_path, "w"))
+        with open(cfg_path, "w") as out:
+            yaml.dump(self.config, out)
         eval_kwargs = self.config.get("evaluation", dict())
         if "name" in eval_kwargs:
             eval_fn = config_to_instance(
@@ -223,6 +256,8 @@ if __name__ == "__main__":
         help="Override DARA projection-core coverage kappa.",
     )
 
+    parser.add_argument('--dara_implementation', choices=['legacy', 'strict_v1'])
+    parser.add_argument('--ray_absolute', type=float, default=None)
     args = parser.parse_args()
     reproducibility(0)
     model = LUDVIGUplift(args)

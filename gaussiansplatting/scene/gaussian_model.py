@@ -680,11 +680,14 @@ class GaussianModel:
         core_gate=True,
         ray_threshold=0.30,
         core_coverage=0.40,
+        implementation="legacy",
+        ray_absolute=0.0,
+        stats=None,
     ):
         rasterizer = camera2rasterizer(
             camera, torch.tensor([0.0, 0.0, 0.0], dtype=torch.float32, device="cuda")
         )
-        rasterizer.apply_weights(
+        return rasterizer.apply_weights(
             self.get_xyz,
             None,
             self.get_opacity,
@@ -699,6 +702,8 @@ class GaussianModel:
             core_gate=core_gate,
             ray_threshold=ray_threshold,
             core_coverage=core_coverage,
+            **({"implementation": implementation, "ray_absolute": ray_absolute, "stats": stats}
+               if implementation != "legacy" else {}),
         )
 
     def concat_gaussians(self, another_gaussian):

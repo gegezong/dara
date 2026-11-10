@@ -258,7 +258,8 @@ __global__ void __launch_bounds__(BLOCK_X *BLOCK_Y) analyzeCUDA_apply_weights(
     const float4 *__restrict__ conic_opacity, float *__restrict__ ray_cutoff,
     int *__restrict__ core_support_count, const bool enable_ray_gate,
     const bool enable_core_gate, const float ray_threshold,
-    const float core_coverage) {
+    const float core_coverage, const bool strict,
+    const float ray_absolute, unsigned long long* stats) {
   auto block = cg::this_thread_block();
   uint32_t horizontal_blocks = (W + BLOCK_X - 1) / BLOCK_X;
   uint2 pix_min = {block.group_index().x * BLOCK_X,
@@ -374,7 +375,8 @@ __global__ void __launch_bounds__(BLOCK_X *BLOCK_Y) analyzeCUDA_apply_weights(
                                           : ray_threshold;
     // Store the final absolute cutoff so pass 2 needs neither c_max nor an
     // extra per-pixel fallback flag.
-    ray_cutoff[pix_id] = effective_threshold * top1;
+    ray_cutoff[pix_id] = strict ? max(ray_threshold * top1, ray_absolute)
+                                : effective_threshold * top1;
   }
 }
 
@@ -392,7 +394,8 @@ __global__ void __launch_bounds__(BLOCK_X *BLOCK_Y) renderCUDA_apply_weights(
     float *__restrict__ cnt, const float *__restrict__ ray_cutoff,
     const int *__restrict__ core_support_count, const bool enable_ray_gate,
     const bool enable_core_gate, const float ray_threshold,
-    const float core_coverage) {
+    const float core_coverage, const bool strict,
+    const float ray_absolute, unsigned long long* stats) {
   auto block = cg::this_thread_block();
   uint32_t horizontal_blocks = (W + BLOCK_X - 1) / BLOCK_X;
   uint2 pix_min = {block.group_index().x * BLOCK_X,
@@ -461,7 +464,22 @@ __global__ void __launch_bounds__(BLOCK_X *BLOCK_Y) renderCUDA_apply_weights(
         continue;
       }
 
-      if (!enable_ray_gate && !enable_core_gate) {
+      if (strict) {
+        const float contribution = alpha * T;
+        const bool ray_keep = !enable_ray_gate || contribution >= ray_cutoff[pix_id];
+        const bool core_keep = !enable_core_gate || density >= core_density_threshold;
+        atomicAdd(stats + 0, 1ULL);
+        if (ray_keep) atomicAdd(stats + 1, 1ULL);
+        if (core_keep) atomicAdd(stats + 2, 1ULL);
+        if (ray_keep && !core_keep) atomicAdd(stats + 4, 1ULL);
+        if (contribution > density + 1e-6f) atomicAdd(stats + 5, 1ULL);
+        if (ray_keep && core_keep) {
+          atomicAdd(stats + 3, 1ULL);
+          for (int ch = 0; ch < CHANNELS; ch++)
+            atomicAdd(weights + collected_id[j] * CHANNELS + ch, C[ch] * contribution);
+          atomicAdd(cnt + collected_id[j], contribution);
+        }
+      } else if (!enable_ray_gate && !enable_core_gate) {
         // Exact original LUDVIG semantic accumulation path.
         for (int ch = 0; ch < CHANNELS; ch++) {
           atomicAdd(weights + (collected_id[j] * CHANNELS + ch),
@@ -510,7 +528,8 @@ void APPLY_WEIGHTS::render(
     float *cnt, float *ray_cutoff, int *core_support_count,
     const int num_channels, const bool enable_ray_gate,
     const bool enable_core_gate, const float ray_threshold,
-    const float core_coverage) {
+    const float core_coverage, const bool strict,
+    const float ray_absolute, unsigned long long* stats) {
 
   // Any enabled safeguard needs the shared analysis pass. Kernel launch order
   // on the same CUDA stream provides a grid-wide barrier before accumulation.
@@ -518,7 +537,7 @@ void APPLY_WEIGHTS::render(
     analyzeCUDA_apply_weights<<<grid, block>>>(
         ranges, point_list, W, H, means2D, conic_opacity, ray_cutoff,
         core_support_count, enable_ray_gate, enable_core_gate, ray_threshold,
-        core_coverage);
+        core_coverage, strict, ray_absolute, stats);
   }
 
 #define DARA_LAUNCH_RENDER(CH)                                                \
@@ -526,7 +545,7 @@ void APPLY_WEIGHTS::render(
       ranges, point_list, W, H, means2D, weights, conic_opacity, final_T,   \
       n_contrib, bg_color, image_weights, cnt, ray_cutoff,                   \
       core_support_count, enable_ray_gate, enable_core_gate, ray_threshold,  \
-      core_coverage)
+      core_coverage, strict, ray_absolute, stats)
 
   if (num_channels == 1) {
     DARA_LAUNCH_RENDER(1);

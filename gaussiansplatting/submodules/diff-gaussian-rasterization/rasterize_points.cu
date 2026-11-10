@@ -174,7 +174,7 @@ torch::Tensor markVisible(torch::Tensor &means3D, torch::Tensor &viewmatrix,
   return present;
 }
 
-void applyWeightsGaussiansCUDA(
+void applyWeightsGaussiansV2CUDA(
     const torch::Tensor &background, const torch::Tensor &means3D,
     const torch::Tensor &weights, const torch::Tensor &opacity,
     const torch::Tensor &scales, const torch::Tensor &rotations,
@@ -185,7 +185,8 @@ void applyWeightsGaussiansCUDA(
     const torch::Tensor &campos, const bool prefiltered,
     const torch::Tensor &image_weights, torch::Tensor &cnt,
     const bool enable_ray_gate, const bool enable_core_gate,
-    const float ray_threshold, const float core_coverage, const bool debug) {
+    const float ray_threshold, const float core_coverage, const bool debug, const bool strict, const float ray_absolute,
+    torch::Tensor &stats) {
   if (means3D.ndimension() != 2 || means3D.size(1) != 3) {
     AT_ERROR("means3D must have dimensions (num_points, 3)");
   }
@@ -249,6 +250,26 @@ void applyWeightsGaussiansCUDA(
         radii.contiguous().data_ptr<int>(), cnt.contiguous().data_ptr<float>(),
         ray_cutoff_ptr, core_support_count_ptr, num_channels, enable_ray_gate,
         enable_core_gate, ray_threshold,
-        core_coverage, debug);
+        core_coverage, debug, strict, ray_absolute,
+        strict ? reinterpret_cast<unsigned long long*>(stats.data_ptr<int64_t>()) : nullptr);
   }
+}
+
+void applyWeightsGaussiansCUDA(
+    const torch::Tensor &background, const torch::Tensor &means3D,
+    const torch::Tensor &weights, const torch::Tensor &opacity,
+    const torch::Tensor &scales, const torch::Tensor &rotations,
+    const float scale_modifier, torch::Tensor &cov3D_precomp,
+    const torch::Tensor &viewmatrix, const torch::Tensor &projmatrix,
+    const float tan_fovx, const float tan_fovy, const int image_height,
+    const int image_width, const torch::Tensor &sh, const int degree,
+    const torch::Tensor &campos, const bool prefiltered,
+    const torch::Tensor &image_weights, torch::Tensor &cnt,
+    const bool enable_ray_gate, const bool enable_core_gate,
+    const float ray_threshold, const float core_coverage, const bool debug) {
+  auto stats = torch::empty({0}, means3D.options().dtype(torch::kInt64));
+  applyWeightsGaussiansV2CUDA(background, means3D, weights, opacity, scales, rotations,
+      scale_modifier, cov3D_precomp, viewmatrix, projmatrix, tan_fovx, tan_fovy,
+      image_height, image_width, sh, degree, campos, prefiltered, image_weights, cnt,
+      enable_ray_gate, enable_core_gate, ray_threshold, core_coverage, debug, false, 0.0f, stats);
 }

@@ -114,7 +114,9 @@ namespace CudaRasterizer
             const bool enable_core_gate = true,
             const float ray_threshold = 0.30f,
             const float core_coverage = 0.40f,
-            bool debug = false);
+            bool debug = false,
+            const bool strict = false, const float ray_absolute = 0.0f,
+            unsigned long long* stats = nullptr);
     };
 }
 

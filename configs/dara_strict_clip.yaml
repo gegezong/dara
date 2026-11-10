@@ -1,0 +1,12 @@
+dst_dir: logs/dara_audited
+dara:
+  implementation: strict_v1
+  ray_gate: true
+  core_gate: true
+  ray_threshold: 0.30
+  ray_absolute: 0.01
+  core_coverage: 0.40
+  support_drop_fraction: 0.50
+feature:
+  name: predictors.clip.CLIPDataset
+normalize: true

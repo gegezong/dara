@@ -15,6 +15,9 @@ def uplifting(
     core_gate=True,
     ray_threshold=0.30,
     core_coverage=0.40,
+    implementation="legacy",
+    ray_absolute=0.0,
+    return_audit=False,
 ):
     """
     Performs 2D-to-3D uplifting by weighted aggregation of pixel features.
@@ -44,6 +47,13 @@ def uplifting(
             - keep (torch.Tensor or None): Indices of the retained Gaussians if pruning is applied,
               otherwise None.
     """
+    if implementation == "strict_v1":
+        from .dara_gate import uplifting_strict
+        result = uplifting_strict(loader, gaussian, resolution, ray_gate, core_gate,
+                                  ray_threshold, ray_absolute, core_coverage)
+        return result if return_audit else result[:2]
+    if implementation != "legacy":
+        raise ValueError("Unknown DARA implementation: " + implementation)
     weights = torch.zeros_like(gaussian._opacity, dtype=torch.float32)
     t0 = time.time()
     features_3d = None
