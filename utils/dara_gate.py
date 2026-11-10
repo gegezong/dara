@@ -11,7 +11,7 @@ STAT_NAMES = ('associations', 'ray_pass', 'core_pass', 'dual_pass',
 
 def strict_config(values, args=None):
     cfg = dict(implementation='strict_v1', ray_gate=True, core_gate=True,
-               ray_threshold=0.30, ray_absolute=0.01, core_coverage=0.40,
+               ray_threshold=0.30, ray_absolute=None, core_coverage=0.40,
                support_drop_fraction=0.50)
     cfg.update({k: v for k, v in values.items() if k in cfg})
     if args is not None:
@@ -24,6 +24,8 @@ def strict_config(values, args=None):
             cfg['ray_gate'], cfg['core_gate'] = {
                 'baseline': (False, False), 'ray': (True, False),
                 'core': (False, True), 'dual': (True, True)}[mode]
+    if cfg['ray_absolute'] is None:
+        raise ValueError('strict_v1 requires explicit ray_absolute; the historical repository defines no tau_a')
     for key in ('ray_threshold', 'ray_absolute'):
         if not math.isfinite(cfg[key]) or not 0 <= cfg[key] <= 1:
             raise ValueError(key + ' must be finite in [0,1]')
@@ -62,7 +64,9 @@ def geometry_hash(gaussian):
 
 @torch.no_grad()
 def uplifting_strict(loader, gaussian, resolution=None, ray_gate=True, core_gate=True,
-                     ray_threshold=.30, ray_absolute=.01, core_coverage=.40):
+                     ray_threshold=.30, ray_absolute=None, core_coverage=.40):
+    strict_config(dict(ray_gate=ray_gate, core_gate=core_gate, ray_threshold=ray_threshold,
+                       ray_absolute=ray_absolute, core_coverage=core_coverage))
     support = torch.zeros_like(gaussian._opacity, dtype=torch.float32)
     stats = torch.zeros(6, device=support.device, dtype=torch.int64)
     numerator = None

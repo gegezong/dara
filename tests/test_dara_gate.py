@@ -59,9 +59,11 @@ class CPUContract(unittest.TestCase):
             normalize_aggregate(torch.tensor([[float('nan')]]), torch.ones(1))
 
     def test_config_exact_identity_validation(self):
-        a = strict_config({'ray_threshold':.101})
-        b = strict_config({'ray_threshold':.104})
+        a = strict_config({'ray_threshold':.101,'ray_absolute':.01})
+        b = strict_config({'ray_threshold':.104,'ray_absolute':.01})
         self.assertNotEqual(a['experiment_name'], b['experiment_name'])
+        with self.assertRaisesRegex(ValueError, 'explicit ray_absolute'):
+            strict_config({})
         for bad in (float('nan'), float('inf'), -1, 2):
             with self.assertRaises(ValueError):
                 strict_config({'ray_absolute':bad})
@@ -106,6 +108,8 @@ class CUDAContract(unittest.TestCase):
         return g,cam,pixels,(xyz,scales,angles,op)
 
     def run_cuda(self,g,cam,pixels,**kwargs):
+        # Explicit fixture parameter, not a production default.
+        kwargs.setdefault('ray_absolute', .01)
         a=torch.zeros((len(g._xyz),len(pixels)),device='cuda')
         s=torch.zeros((len(g._xyz),1),device='cuda')
         stats=g.apply_weights(cam,a,s,torch.tensor(pixels,device='cuda'),**kwargs)

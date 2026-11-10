@@ -1,0 +1,335 @@
+{
+  "kind": "mechanism diagnostic, NOT paper performance",
+  "scene": "dataset/scannet/scene0140_00",
+  "gaussians": 372941,
+  "source_sha256": "14c42ac6bf453ee6505b65411fb7c77477858b137e00a3d636a59527485a5b84",
+  "geometry_unchanged": true,
+  "config_source": "configs/opengaussian_scannet.yaml",
+  "config_sha256": "29204476e4a414ed98b68f61b36b3ed6ebcab2e5d39b0aac94f4f40125b00cfb",
+  "original_dara_config": {
+    "ray_gate": false,
+    "core_gate": false,
+    "ray_threshold": 0.1,
+    "core_coverage": 0.8
+  },
+  "diagnostic_tau_a": 0.0,
+  "parameter_note": "tau_r/kappa from existing YAML; tau_a explicit diagnostic; boundary derived as 1-kappa",
+  "selection": "first transforms_train.json frames, repository Blender parser",
+  "resolution": [
+    96,
+    128
+  ],
+  "feature_probe": "constant one, one channel",
+  "extension": "/remote-home/yxy/DARA/gaussiansplatting/submodules/diff-gaussian-rasterization/diff_gaussian_rasterization/_C.cpython-311-x86_64-linux-gnu.so",
+  "extension_sha256": "04ed39fe260e584a2bf72f5dcffbec8ec26f7c51c9541879d0e53a4e0657601c",
+  "torch": "2.5.1+cu118",
+  "cuda": "11.8",
+  "per_view": [
+    {
+      "camera": "0",
+      "variants": {
+        "configured_relative_core": {
+          "tau_r": 0.1,
+          "tau_a": 0.0,
+          "kappa": 0.8,
+          "modes": {
+            "baseline": {
+              "counts": {
+                "associations": 467639,
+                "ray_pass": 467639,
+                "core_pass": 467639,
+                "dual_pass": 467639,
+                "ray_pass_core_reject": 0,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 12263.015702101882,
+              "nonzero_gaussians": 11595
+            },
+            "ray": {
+              "counts": {
+                "associations": 467639,
+                "ray_pass": 128833,
+                "core_pass": 467639,
+                "dual_pass": 128833,
+                "ray_pass_core_reject": 0,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 10441.5613346491,
+              "nonzero_gaussians": 8393
+            },
+            "core": {
+              "counts": {
+                "associations": 467639,
+                "ray_pass": 467639,
+                "core_pass": 131566,
+                "dual_pass": 131566,
+                "ray_pass_core_reject": 336073,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 7171.190316744967,
+              "nonzero_gaussians": 10453
+            },
+            "dual": {
+              "counts": {
+                "associations": 467639,
+                "ray_pass": 128833,
+                "core_pass": 131566,
+                "dual_pass": 57585,
+                "ray_pass_core_reject": 71248,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 6734.647671435028,
+              "nonzero_gaussians": 7681
+            }
+          },
+          "increment": {
+            "ray_associations": 128833,
+            "dual_associations": 57585,
+            "core_extra_removed_associations": 71248,
+            "core_extra_removed_association_fraction": 0.5530260104165858,
+            "ray_contribution_mass": 10441.5613346491,
+            "dual_contribution_mass": 6734.647671435028,
+            "core_extra_removed_contribution_mass": 3706.9136632140726,
+            "core_extra_removed_contribution_fraction": 0.35501526490230084,
+            "mass_definition": "sum of gated support over all original Gaussian IDs, before filtering",
+            "mass_method": "paired Ray-only minus Dual runs; float32 atomics, float64 reduction"
+          }
+        },
+        "redundancy_boundary": {
+          "tau_r": 0.1,
+          "tau_a": 0.19999999999999996,
+          "kappa": 0.8,
+          "modes": {
+            "baseline": {
+              "counts": {
+                "associations": 467639,
+                "ray_pass": 467639,
+                "core_pass": 467639,
+                "dual_pass": 467639,
+                "ray_pass_core_reject": 0,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 12263.015696427634,
+              "nonzero_gaussians": 11595
+            },
+            "ray": {
+              "counts": {
+                "associations": 467639,
+                "ray_pass": 9607,
+                "core_pass": 467639,
+                "dual_pass": 9607,
+                "ray_pass_core_reject": 0,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 2795.8950673788786,
+              "nonzero_gaussians": 1787
+            },
+            "core": {
+              "counts": {
+                "associations": 467639,
+                "ray_pass": 467639,
+                "core_pass": 131566,
+                "dual_pass": 131566,
+                "ray_pass_core_reject": 336073,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 7171.190335149342,
+              "nonzero_gaussians": 10453
+            },
+            "dual": {
+              "counts": {
+                "associations": 467639,
+                "ray_pass": 9607,
+                "core_pass": 131566,
+                "dual_pass": 9607,
+                "ray_pass_core_reject": 0,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 2795.895051404834,
+              "nonzero_gaussians": 1787
+            }
+          },
+          "increment": {
+            "ray_associations": 9607,
+            "dual_associations": 9607,
+            "core_extra_removed_associations": 0,
+            "core_extra_removed_association_fraction": 0.0,
+            "ray_contribution_mass": 2795.8950673788786,
+            "dual_contribution_mass": 2795.895051404834,
+            "core_extra_removed_contribution_mass": 1.5974044799804688e-05,
+            "core_extra_removed_contribution_fraction": 5.713392103366805e-09,
+            "mass_definition": "sum of gated support over all original Gaussian IDs, before filtering",
+            "mass_method": "paired Ray-only minus Dual runs; float32 atomics, float64 reduction"
+          }
+        }
+      },
+      "rgb_bitwise_unchanged": true
+    },
+    {
+      "camera": "20",
+      "variants": {
+        "configured_relative_core": {
+          "tau_r": 0.1,
+          "tau_a": 0.0,
+          "kappa": 0.8,
+          "modes": {
+            "baseline": {
+              "counts": {
+                "associations": 462086,
+                "ray_pass": 462086,
+                "core_pass": 462086,
+                "dual_pass": 462086,
+                "ray_pass_core_reject": 0,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 12261.339054364717,
+              "nonzero_gaussians": 11076
+            },
+            "ray": {
+              "counts": {
+                "associations": 462086,
+                "ray_pass": 127869,
+                "core_pass": 462086,
+                "dual_pass": 127869,
+                "ray_pass_core_reject": 0,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 10449.693862453103,
+              "nonzero_gaussians": 8082
+            },
+            "core": {
+              "counts": {
+                "associations": 462086,
+                "ray_pass": 462086,
+                "core_pass": 130480,
+                "dual_pass": 130480,
+                "ray_pass_core_reject": 331606,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 7205.417992343431,
+              "nonzero_gaussians": 9973
+            },
+            "dual": {
+              "counts": {
+                "associations": 462086,
+                "ray_pass": 127869,
+                "core_pass": 130480,
+                "dual_pass": 57358,
+                "ray_pass_core_reject": 70511,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 6769.611062664539,
+              "nonzero_gaussians": 7424
+            }
+          },
+          "increment": {
+            "ray_associations": 127869,
+            "dual_associations": 57358,
+            "core_extra_removed_associations": 70511,
+            "core_extra_removed_association_fraction": 0.5514315432200142,
+            "ray_contribution_mass": 10449.693862453103,
+            "dual_contribution_mass": 6769.611062664539,
+            "core_extra_removed_contribution_mass": 3680.0827997885644,
+            "core_extra_removed_contribution_fraction": 0.352171350493961,
+            "mass_definition": "sum of gated support over all original Gaussian IDs, before filtering",
+            "mass_method": "paired Ray-only minus Dual runs; float32 atomics, float64 reduction"
+          }
+        },
+        "redundancy_boundary": {
+          "tau_r": 0.1,
+          "tau_a": 0.19999999999999996,
+          "kappa": 0.8,
+          "modes": {
+            "baseline": {
+              "counts": {
+                "associations": 462086,
+                "ray_pass": 462086,
+                "core_pass": 462086,
+                "dual_pass": 462086,
+                "ray_pass_core_reject": 0,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 12261.339109803675,
+              "nonzero_gaussians": 11076
+            },
+            "ray": {
+              "counts": {
+                "associations": 462086,
+                "ray_pass": 9773,
+                "core_pass": 462086,
+                "dual_pass": 9773,
+                "ray_pass_core_reject": 0,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 2849.47390550375,
+              "nonzero_gaussians": 1784
+            },
+            "core": {
+              "counts": {
+                "associations": 462086,
+                "ray_pass": 462086,
+                "core_pass": 130480,
+                "dual_pass": 130480,
+                "ray_pass_core_reject": 331606,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 7205.417995830627,
+              "nonzero_gaussians": 9973
+            },
+            "dual": {
+              "counts": {
+                "associations": 462086,
+                "ray_pass": 9773,
+                "core_pass": 130480,
+                "dual_pass": 9773,
+                "ray_pass_core_reject": 0,
+                "weight_exceeds_rho": 0
+              },
+              "support_mass": 2849.4739225506783,
+              "nonzero_gaussians": 1784
+            }
+          },
+          "increment": {
+            "ray_associations": 9773,
+            "dual_associations": 9773,
+            "core_extra_removed_associations": 0,
+            "core_extra_removed_association_fraction": 0.0,
+            "ray_contribution_mass": 2849.47390550375,
+            "dual_contribution_mass": 2849.4739225506783,
+            "core_extra_removed_contribution_mass": -1.704692840576172e-05,
+            "core_extra_removed_contribution_fraction": -5.982482721752823e-09,
+            "mass_definition": "sum of gated support over all original Gaussian IDs, before filtering",
+            "mass_method": "paired Ray-only minus Dual runs; float32 atomics, float64 reduction"
+          }
+        }
+      },
+      "rgb_bitwise_unchanged": true
+    }
+  ],
+  "pooled": {
+    "configured_relative_core": {
+      "ray_associations": 256702,
+      "dual_associations": 114943,
+      "core_extra_removed_associations": 141759,
+      "core_extra_removed_association_fraction": 0.5522317706913075,
+      "ray_contribution_mass": 20891.255197102204,
+      "dual_contribution_mass": 13504.258734099567,
+      "core_extra_removed_contribution_mass": 7386.996463002637,
+      "core_extra_removed_contribution_fraction": 0.3535927541599931,
+      "mass_definition": "sum of gated support over all original Gaussian IDs, before filtering",
+      "mass_method": "paired Ray-only minus Dual runs; float32 atomics, float64 reduction"
+    },
+    "redundancy_boundary": {
+      "ray_associations": 19380,
+      "dual_associations": 19380,
+      "core_extra_removed_associations": 0,
+      "core_extra_removed_association_fraction": 0.0,
+      "ray_contribution_mass": 5645.368972882628,
+      "dual_contribution_mass": 5645.368973955512,
+      "core_extra_removed_contribution_mass": -1.0728836059570312e-06,
+      "core_extra_removed_contribution_fraction": -1.900466756221954e-10,
+      "mass_definition": "sum of gated support over all original Gaussian IDs, before filtering",
+      "mass_method": "paired Ray-only minus Dual runs; float32 atomics, float64 reduction"
+    }
+  }
+}

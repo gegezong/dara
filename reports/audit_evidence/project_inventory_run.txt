@@ -1,0 +1,17 @@
+{
+  "note": "Observed repository state, not a new experiment matrix"
+}
+LERF figurines annotations 4
+LERF ramen annotations 7
+LERF teatime annotations 6
+LERF waldo_kitchen annotations 5
+ScanNet scene0000_00 81369 81369 xyz_equal True max_error 0.0 train/test 279 279 overlap 279
+ScanNet scene0062_00 51610 51610 xyz_equal True max_error 0.0 train/test 37 37 overlap 37
+ScanNet scene0070_00 109380 109380 xyz_equal True max_error 0.0 train/test 67 67 overlap 67
+ScanNet scene0097_00 72007 72007 xyz_equal True max_error 0.0 train/test 38 38 overlap 38
+ScanNet scene0140_00 372941 372941 xyz_equal True max_error 0.0 train/test 215 215 overlap 215
+ScanNet scene0200_00 83291 83291 xyz_equal True max_error 0.0 train/test 56 56 overlap 56
+ScanNet scene0347_00 67984 67984 xyz_equal True max_error 0.0 train/test 54 54 overlap 54
+ScanNet scene0400_00 155959 155959 xyz_equal True max_error 0.0 train/test 64 64 overlap 64
+ScanNet scene0590_00 222957 222957 xyz_equal True max_error 0.0 train/test 135 135 overlap 135
+ScanNet scene0645_00 352477 352477 xyz_equal True max_error 0.0 train/test 226 226 overlap 226

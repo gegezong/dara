@@ -325,7 +325,7 @@ class GaussianRasterizer(nn.Module):
         ray_threshold=0.30,
         core_coverage=0.40,
         implementation="legacy",
-        ray_absolute=0.0,
+        ray_absolute=None,
         stats=None,
     ):
         assert weights is not None
@@ -375,6 +375,8 @@ class GaussianRasterizer(nn.Module):
         if implementation == "strict_v1":
             if not hasattr(_C, "apply_weights_v2"):
                 raise RuntimeError("strict_v1 needs the audited local CUDA extension; rebuild it.")
+            if ray_absolute is None:
+                raise ValueError("strict_v1 requires explicit ray_absolute")
             if not (0 <= ray_threshold <= 1 and 0 <= ray_absolute <= 1 and 0 < core_coverage <= 1):
                 raise ValueError("Invalid DARA thresholds")
             n, c = means3D.shape[0], image_weights.shape[0]

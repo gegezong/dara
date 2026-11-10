@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Usage: CUDA_VISIBLE_DEVICES=3 DARA_PYTHON=/path/to/python bash script/run_dara_strict.sh figurines dual
+# Usage: CUDA_VISIBLE_DEVICES=3 DARA_PYTHON=/path/to/python bash script/run_dara_strict.sh SCENE MODE TAU_R TAU_A KAPPA PROTOCOL
 cd "$(dirname "$0")/.."
 scene=${1:?scene required}
-mode=${2:-dual}
-tr=${3:-0.30}
-ta=${4:-0.01}
-k=${5:-0.40}
+mode=${2:?mode required}
+tr=${3:?tau_r required}
+ta=${4:?tau_a required; no historical default exists}
+k=${5:?kappa required}
+protocol=${6:?protocol required: 2d or 3d}
+protocol_args=()
+case "$protocol" in
+  2d) ;;
+  3d) protocol_args=(--eval_3d) ;;
+  *) echo "protocol must be 2d or 3d" >&2; exit 1 ;;
+esac
 python_bin=${DARA_PYTHON:-python}
 export PYTHONPATH="$PWD/gaussiansplatting/submodules/diff-gaussian-rasterization:$PWD${PYTHONPATH:+:$PYTHONPATH}"
 height=728; width=986
@@ -25,6 +32,6 @@ for model in dinov2 clip; do
     --ray_threshold "$tr" --ray_absolute "$ta" --core_coverage "$k"
 done
 "$python_bin" script/eval_dara_strict.py --colmap_dir "$scene_path" --gs_source "$ply" \
-  --config configs/dara_strict_eval.yaml --tag "$scene/evaluation/$exp_name" \
+  --config configs/dara_strict_eval.yaml --tag "$scene/evaluation/${exp_name}_${protocol}" \
   --clip_bundle "logs/dara_audited/$scene/clip/$exp_name" \
-  --dino_bundle "logs/dara_audited/$scene/dinov2/$exp_name" --height "$height" --width "$width" --eval_3d
+  --dino_bundle "logs/dara_audited/$scene/dinov2/$exp_name" --height "$height" --width "$width" "${protocol_args[@]}"

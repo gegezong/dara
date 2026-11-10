@@ -3,9 +3,9 @@ dara:
   implementation: strict_v1
   ray_gate: true
   core_gate: true
-  ray_threshold: 0.30
-  ray_absolute: 0.01
-  core_coverage: 0.40
+  ray_threshold: 0.10
+  # Historical YAML has no tau_a; pass --ray_absolute explicitly.
+  core_coverage: 0.80
   support_drop_fraction: 0.50
 feature:
   name: predictors.dino.DINOv2Dataset

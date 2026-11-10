@@ -6,9 +6,9 @@
 
 **修复前不能把当前历史实现称为符合本轮规范的 DARA-Gate。** 实际 CUDA 中两个门控确实参与特征累加，但存在支持不足时的回退、缺失绝对贡献阈值、support 按通道重复累加、非统一的支持度裁剪、跨阶段裁剪改变遮挡，以及扩展导入来源不确定等问题。
 
-本次新增独立的 `strict_v1`，保留 `legacy` 默认及原 CUDA 绑定行为。严格版已通过 **14 项数值/配置/实际 CUDA/管线测试**，以及真实 `figurines` 场景 614,510 个 Gaussian、3 个视角的关联统计。严格聚合、50% 语义集合筛选、图优化接口和最终评估渲染已在合成管线中实际调用。
+本次新增独立的 `strict_v1`，保留 `legacy` 默认及原 CUDA 绑定行为。严格版已通过 **17 项数值/配置/实际 CUDA/管线/诊断统计测试**，以及真实 `figurines` 场景 614,510 个 Gaussian、3 个视角的关联统计；本轮另补充 LERF/ScanNet 各两个视角的条件删除数量和贡献质量（第8节）。严格聚合、50% 语义集合筛选、图优化接口和最终评估渲染已在合成管线中实际调用。
 
-**这些结果验证实现机制，不证明语义精度提高。** 真实场景诊断使用 XY+常数探针特征，分辨率 96×128；没有把探针、随机 DINO 图特征或合成文本分数标记成 CLIP/DINO 基准结果。未完成全场景基础模型特征重提取及正式 mIoU/定位精度消融，未提出或开展算法优化。对话中缺少所指“上一份指令”的实验清单，已请求补充；现有 GPU 均有其他任务占用，也未启动大规模全量扫描。
+**这些结果验证实现机制，不证明语义精度提高。** 真实场景诊断使用 XY+常数探针特征，分辨率 96×128；没有把探针、随机 DINO 图特征或合成文本分数标记成 CLIP/DINO 基准结果。未完成全场景基础模型特征重提取及正式 mIoU/定位精度消融，未提出或开展算法优化。用户已明确要求第一阶段自主完成、第二阶段暂不启动；本次严格遵守，没有开展正式精度消融或大规模扫描。
 
 ## 2. 三个层面及版本保全
 
@@ -53,7 +53,7 @@
 
 旧脚本默认 `dual, tau_r=.10, kappa=.80`；两个 LERF YAML 同样 `.10/.80`。Python/CUDA 的未显式覆盖默认是 `.30/.40`。ScanNet 当前 YAML 两门控均为 false。CLI `--dara_mode/--ray_threshold/--core_coverage` 覆盖 YAML；历史浮点参数乘 100 后取整作为目录名，会发生细粒度配置目录碰撞。旧 grid 脚本缓存检测目录未包含当前 `_sp` 后缀，不能据此认定复用了对应特征。
 
-严格入口仍支持上述 CLI，并新增 `--dara_implementation strict_v1`、`--ray_absolute`。独立配置 `configs/dara_strict_{dinov2,clip,eval}.yaml`；`utils/dara_gate.strict_config` 验证阈值范围和有限性，默认 `tau_r=.30,tau_a=.01,kappa=.40`、两个门控开启、丢弃比例 .50。`.01` 是本次明确选择的初始绝对阈值，**不是用户给定值或已优化参数**。严格输出名用完整配置 JSON 的哈希避免两位小数碰撞。
+严格入口仍支持上述 CLI，并新增 `--dara_implementation strict_v1`、`--ray_absolute`。独立配置 `configs/dara_strict_{dinov2,clip,eval}.yaml`；`utils/dara_gate.strict_config` 验证阈值范围和有限性，低层继承历史 `tau_r=.30,kappa=.40`；严格 YAML 模板沿用现有 LERF 的 `.10/.80`，双门控开启、丢弃比例 .50。仓库没有 tau_a 的既定值，**严格入口及所有严格公开 API 要求显式给定 ray_absolute**。上一轮 .01 仅留在有明确来源的历史诊断记录及合成测试中，不再作为隐式生产默认。严格输出名用完整配置 JSON 的哈希避免两位小数碰撞。
 
 `script/run_dara_strict.sh` 令两种特征都从原始 PLY 提取，不传 `--load_ply`；随后调用独立严格评估器。严禁向旧 `lerf_uplift.sh` 直接追加 strict 参数后假定路径和 CLIP 输入仍正确，因为旧脚本仍拼接 `_sp` 并加载裁剪 PLY。
 
@@ -145,22 +145,69 @@ CUDA_VISIBLE_DEVICES=3 /root/miniconda3/envs/dara_env/bin/python \
 
 合成 oracle 独立用 NumPy 投影 covariance/Jacobian、逐像素逐深度循环计算，不调用被测门控函数生成预期结果。测试中的图语义分数为诊断输入，不是模型实验结果。
 
-正式实验入口（**已准备，尚未执行全量**）：
+正式实验入口（**已准备但按用户要求暂停；参数及协议必须显式给定**）：
 
 ```bash
 CUDA_VISIBLE_DEVICES=3 DARA_PYTHON=/root/miniconda3/envs/dara_env/bin/python \
- bash script/run_dara_strict.sh figurines dual 0.30 0.01 0.40
+ bash script/run_dara_strict.sh "$SCENE" "$MODE" "$TAU_R" "$TAU_A" "$KAPPA" "$PROTOCOL"
 # 将第二参数改为 baseline / ray / core / dual，其他配置及协议保持一致。
 ```
 
-该命令分别重提 DINO/CLIP（原始全场景）、保存可靠 support/索引/配置/二进制证据，随后执行 LERF 3D protocol，无 SAM。完整 N×512 CLIP 特征和 DINO 模型会占用较多显存；本轮没有把低分辨率诊断或已有历史特征挪作正式结果。
+该命令分别重提 DINO/CLIP（原始全场景）、保存可靠 support/索引/配置/二进制证据，随后仅执行调用者明确指定的 LERF 2D 或 3D protocol（runner 不自动选定协议），无 SAM。完整 N×512 CLIP 特征和 DINO 模型会占用较多显存；本轮没有把低分辨率诊断或已有历史特征挪作正式结果。
 
 ## 7. 后续实验放行条件与尚未完成事项
 
 1. 核心固定门控机制已获得数值、真实 CUDA 与真实几何统计证据，可开始明确协议下的新特征重提取；不能据此追认历史结果。
-2. 确认“上一份指令”的正式场景、分辨率、指标及种子/重复数；冻结 strict_v1 与相关依赖、模型 checkpoint 哈希，再开展完整四模式消融。
+2. 按用户要求暂停正式阶段；已调查并记录项目真实场景、划分、分辨率、指标及历史网格，详见 [现有配置清单](dara_gate_current_experiment_inventory.md)。实验矩阵及参数范围在审计后再确定。
 3. 同一实验中保留 50% 的规则、全场景渲染、基础特征提取方法及 graph 参数保持一致；对比 legacy 另列一组，不能把多个实现修正造成的差异全部归因于 gating。
 4. 正式报告记录 support 分布、Ray/Core/联合关联数、零支持率及 core 额外拒绝量，并在 `tau_a>=1-kappa` 区域明确标记数学冗余。
 5. 真实基础模型端到端精度、全数据集统计、参数敏感性和性能优化 **未完成，结论待实验**。ScanNet strict 评估兼容性未宣称完成。
 
 已保留旧代码分支、旧安装环境与历史结果；未把发现的研究假设写成实验结论。
+
+## 8. 第一阶段补充：Core 的条件删除数量与贡献质量
+
+本节按用户最新要求补充；**不开展正式精度消融**。本次只用现有 figurines 与 ScanNet 当前评估默认 scene0140_00，各两个已有视角，诊断尺寸 96×128，完整原 Gaussian 集合、单通道常数特征。tau_r=.10、kappa=.80 读取各自原 YAML；tau_a=0 为显式诊断选择（停用绝对筛选以隔离已有相对阈值配置），另用理论边界 tau_a=1-kappa 检查冗余。ScanNet 原 YAML 默认门控关闭，本诊断显式分别打开各 gate 以验证机制，并未改动原 YAML。
+
+令 A_R 为 Ray 通过集合、A_D=A_R∩A_C。分别统计：
+
+- 关联删除比例：`(|A_R|-|A_D|)/|A_R|`。
+- 渲染贡献删除比例：`(sum_{A_R}w-sum_{A_D}w)/sum_{A_R}w`。
+
+分母均为 **Ray 通过部分**，不是全部原关联；全部数值在 Support Filtering 之前计算，使用原始 `w=T*alpha`。贡献质量由同几何/相机/参数的 Ray-only 和 Dual 的 support 求和得到，CUDA float32 原子累计后用 float64 reduction。不是对归一化 feature 求和，也不是按关联数量近似质量。空分母返回 null；逐视角和总量加权 pooled 分别保存，不把百分比直接平均。
+
+| 数据/视角 | Ray 关联数 | Core 额外删除数 | 额外删除关联比例 | Ray 贡献质量 | 删除贡献质量 | 删除贡献比例 |
+|---|---:|---:|---:|---:|---:|---:|
+| figurines / frame_00001 | 181,573 | 82,495 | 45.43% | 9579.849 | 2546.377 | 26.58% |
+| figurines / frame_00002 | 185,984 | 85,251 | 45.84% | 9590.515 | 2585.208 | 26.96% |
+| figurines / pooled | 367,557 | 167,746 | **45.64%** | 19170.363 | 5131.585 | **26.77%** |
+| scene0140_00 / 0 | 128,833 | 71,248 | 55.30% | 10441.561 | 3706.914 | 35.50% |
+| scene0140_00 / 20 | 127,869 | 70,511 | 55.14% | 10449.694 | 3680.083 | 35.22% |
+| scene0140_00 / pooled | 256,702 | 141,759 | **55.22%** | 20891.255 | 7386.996 | **35.36%** |
+
+两个场景在冗余边界下均为 **0 个额外删除关联**；质量差仅有浮点原子舍入残差，pooled 相对残差分别约 -1.32e-8 和 -1.90e-10，并非实际负删除。JSON 保留带符号原始残差，不隐藏为精确零。所有四模式原贡献关联总数相同，几何 hash 和逐视角 RGB 逐位不变。首次运行曾用不合理的 numerator/support bitwise 相等断言；独立原子序列出现最大相对误差 2.81e-7，诊断检查改为数值容差，保留 [首次日志](audit_evidence/incremental_first_attempt.txt)，没有修改门控算法。
+
+证据：[LERF 逐视角及 pooled](audit_evidence/incremental_lerf.json)、[ScanNet 逐视角及 pooled](audit_evidence/incremental_scannet.json)、[最终 17 项测试](audit_evidence/stage1_tests.txt)。新增脚本 `script/audit_dara_incremental.py` 复用本仓库 CUDA；ScanNet 复用 `readCamerasFromTransforms`，临时 JSON 仅限取前两个训练帧，不修改数据源或正式划分。
+
+复现本节（诊断值不等于正式推荐值）：
+
+```bash
+export PYTHONPATH="$PWD/gaussiansplatting/submodules/diff-gaussian-rasterization:$PWD"
+CUDA_VISIBLE_DEVICES=3 /root/miniconda3/envs/dara_env/bin/python script/audit_dara_incremental.py \
+ --scene dataset/lerf_ovs/figurines --config configs/lerf_clip.yaml --ray_absolute 0 \
+ --views 2 --height 96 --width 128 --out reports/audit_evidence/incremental_lerf.json
+CUDA_VISIBLE_DEVICES=3 /root/miniconda3/envs/dara_env/bin/python script/audit_dara_incremental.py \
+ --scene dataset/scannet/scene0140_00 --config configs/opengaussian_scannet.yaml --ray_absolute 0 \
+ --views 2 --height 96 --width 128 --out reports/audit_evidence/incremental_scannet.json
+/root/miniconda3/envs/dara_env/bin/python script/audit_dara_inventory.py
+```
+
+## 9. 完成第一阶段后的五项答复
+
+1. **是否完整正确实现？** 历史默认 legacy 不符合固定门控规范。独立 strict_v1 核心固定门控、有效贡献聚合、50% 语义筛选已通过数值与真实 CUDA 验证；图/最终渲染为合成端到端证据。不能宣称所有旧入口及所有数据集下游评估都已严格实现。
+2. **两个门控是否真正生效？** 是：strict CUDA 累加器受两个判定控制；合成验证一路到保存重载、图与最终 render；两类真实场景均记录 Core 的非零额外删除数/质量。原 ScanNet baseline 配置本就关闭 gates，不能据名称认为默认启用。
+3. **冗余与代码错误？** tau_a≥1-kappa 的冗余已理论/单元/真实运行三重验证。已证实历史 fallback、缺绝对阈值、support×C、裁剪改变遮挡等偏差；新发现十个现有 ScanNet 场景的 50% 筛选全部被 400k 门槛跳过。
+4. **修复及待解决项？** strict 修复保留旧分支；本轮撤销无既定来源的隐式 tau_a，要求显式协议。待解决的是正式 ScanNet 筛选后评估策略/原索引回填、图退化边界、真实基础模型全量精度、Matched-Retention 的定义与实现，以及0/25/75%比例贯通；本次未擅自改其研究设计。
+5. **下一步需要哪些配置？** 详见 [现有数据与配置清单](dara_gate_current_experiment_inventory.md) 第4节：现有场景子集/划分、协议、tau_a、扫描范围、对照的保留量单位/范围、支持度比例贯通、固定模型与图参数、种子/重复数/输出 provenance。用户明确第二阶段暂停，因此未执行这些实验。
+
+正式实验仍暂停；本节全部小规模数据只用于机制诊断，不能作为论文性能结果。

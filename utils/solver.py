@@ -16,7 +16,7 @@ def uplifting(
     ray_threshold=0.30,
     core_coverage=0.40,
     implementation="legacy",
-    ray_absolute=0.0,
+    ray_absolute=None,
     return_audit=False,
 ):
     """

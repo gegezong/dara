@@ -36,7 +36,7 @@ class PipelineContract(unittest.TestCase):
             model.background_tensor=torch.zeros(3,device='cuda')
             model.pipe=PipelineParams(argparse.ArgumentParser())
         with tempfile.TemporaryDirectory() as tmp:
-            cfg={'dst_dir':tmp,'tag':'synthetic/dino','dara':{'implementation':'strict_v1'},
+            cfg={'dst_dir':tmp,'tag':'synthetic/dino','dara':{'implementation':'strict_v1','ray_absolute':.01},
                  'feature':{'name':'tests.audit_dataset.AuditDataset'}}
             args=argparse.Namespace(config=cfg,tag=None,load_ply=None,save_visualizations=False)
             with patch.object(LUDVIGBase,'init_gaussians',init):
