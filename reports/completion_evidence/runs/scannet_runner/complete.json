@@ -1,0 +1,21 @@
+{
+  "kind": "smoke",
+  "bundles": {
+    "scannet": "logs/dara_audited/scannet/scene0140_00/completion_runner_smoke/scannet/strict_v1_c42d7b3e4d3b/c19177ccfb1cacfe"
+  },
+  "arguments": {
+    "dataset": "scannet",
+    "scene": "scene0140_00",
+    "mode": "absolute",
+    "ray_absolute": 0.01,
+    "ray_threshold": null,
+    "core_coverage": null,
+    "support_drop_fraction": 0.75,
+    "protocol": null,
+    "run_tag": "completion_runner_smoke",
+    "pixel_cache": "logs/dara_completion_pixel_cache",
+    "smoke": true,
+    "qsg_cut": false,
+    "eval_config": null
+  }
+}

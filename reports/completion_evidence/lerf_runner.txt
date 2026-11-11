@@ -1,0 +1,14 @@
+Running uplift_dinov2 log: /remote-home/yxy/DARA/logs/dara_pipeline/figurines/completion_final_runner/uplift_dinov2.txt
+Running uplift_clip log: /remote-home/yxy/DARA/logs/dara_pipeline/figurines/completion_final_runner/uplift_clip.txt
+Running evaluation log: /remote-home/yxy/DARA/logs/dara_pipeline/figurines/completion_final_runner/evaluation.txt
+Traceback (most recent call last):
+  File "/remote-home/yxy/DARA/script/run_dara_pipeline.py", line 96, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/remote-home/yxy/DARA/script/run_dara_pipeline.py", line 92, in main
+    run(cmd,'evaluation')
+  File "/remote-home/yxy/DARA/script/run_dara_pipeline.py", line 65, in run
+    subprocess.run([sys.executable,*cmd],cwd=ROOT,env=env,stdout=f,stderr=subprocess.STDOUT,check=True)
+  File "/root/miniconda3/envs/dara_env/lib/python3.11/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/root/miniconda3/envs/dara_env/bin/python', 'script/eval_dara_strict.py', '--config', '/remote-home/yxy/DARA/logs/dara_pipeline/figurines/completion_final_runner/config_eval.yaml', '--gs_source', '/remote-home/yxy/DARA/dataset/lerf_ovs/figurines/gs/point_cloud/iteration_30000/point_cloud.ply', '--colmap_dir', '/remote-home/yxy/DARA/dataset/lerf_ovs/figurines', '--tag', 'figurines/completion_final_runner/evaluation_2d', '--height', '728', '--width', '986', '--clip_bundle', '/tmp/dara_completion_final/figurines/completion_final_runner/clip/strict_v1_238e1b45dfab/5bb5f25502b23b81', '--dino_bundle', '/tmp/dara_completion_final/figurines/completion_final_runner/dinov2/strict_v1_238e1b45dfab/805bc5ddd6bedf67', '--no_saving', '--smoke_views', '1']' returned non-zero exit status 1.

@@ -1,0 +1,21 @@
+ M .gitignore
+ D DARA.patch
+ M configs/lerf_eval.yaml
+ M configs/opengaussian_scannet.yaml
+ D dara_support_fallback_current.tar.gz
+ M ludvig_clip.py
+ D ludvig_clip_backup.py
+ M script/eval_scannet.py
+ D script/eval_scannet_old.py
+ M script/lerf_eval.sh
+ D script/lerf_eval_backup.sh
+ M script/lerf_uplift.sh
+ M script/scannet.sh
+ D script/visualize_scannet_semantic.py
+?? PROJECT_MAP.md
+?? applications/
+?? archive/legacy/
+?? archive/patches/
+?? configs/lerf_eval_qsg.yaml
+?? diffusion/qsg_cut.py
+?? script/lerf_qsg_eval.sh

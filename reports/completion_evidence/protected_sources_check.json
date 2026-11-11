@@ -1,0 +1,14 @@
+{
+  "applications/dara/dara_palette_texture.py": true,
+  "applications/dara/dara_palette.py": true,
+  "applications/dara/ludvig_extract_target_gaussians_dara.py": true,
+  "applications/dara/ludvig_extract_target_gaussians.py": true,
+  "applications/dara/dara_edit.py": true,
+  "applications/dara/dara_run.py": true,
+  "applications/visualization/visualize_scannet_semantic.py": true,
+  "applications/visualization/visualize_scannet_seg.py": true,
+  "diffusion/qsg_cut.py": true,
+  "ludvig_clip.py": true,
+  "script/eval_scannet.py": true,
+  "configs/lerf_eval_qsg.yaml": true
+}

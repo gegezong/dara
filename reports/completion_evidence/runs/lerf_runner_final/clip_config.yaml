@@ -1,0 +1,18 @@
+!!python/object/new:utils.config.Config
+dictitems:
+  dara:
+    core_coverage: 0.8
+    core_gate: true
+    experiment_name: strict_v1_238e1b45dfab
+    implementation: strict_v1
+    mode: dual
+    ray_absolute: 0.0
+    ray_gate: true
+    ray_threshold: 0.1
+    support_drop_fraction: 0.5
+  dst_dir: /tmp/dara_completion_final
+  feature:
+    batch_size: 16
+    clip_ckpt: ./checkpoints/CLIP-ViT-B-16/open_clip_model.safetensors
+    name: predictors.clip.CLIPDataset
+  normalize: true

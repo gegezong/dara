@@ -1,0 +1,25 @@
+{
+  "kind": "smoke",
+  "bundles": {
+    "dinov2": "/tmp/dara_completion_final/figurines/completion_chunked_runner/dinov2/strict_v1_238e1b45dfab/805bc5ddd6bedf67",
+    "clip": "/tmp/dara_completion_final/figurines/completion_chunked_runner/clip/strict_v1_238e1b45dfab/5bb5f25502b23b81"
+  },
+  "arguments": {
+    "dataset": "lerf",
+    "scene": "figurines",
+    "mode": "dual",
+    "ray_absolute": 0.0,
+    "ray_threshold": null,
+    "core_coverage": null,
+    "support_drop_fraction": 0.5,
+    "protocol": "2d",
+    "run_tag": "completion_chunked_runner",
+    "pixel_cache": "logs/dara_completion_pixel_cache",
+    "artifact_root": "/tmp/dara_completion_final",
+    "smoke": true,
+    "qsg_cut": false,
+    "eval_config": null,
+    "sam": false,
+    "n_runs": 3
+  }
+}

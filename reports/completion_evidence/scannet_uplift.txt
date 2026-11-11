@@ -1,0 +1,7 @@
+load images:   0%|          | 0/2 [00:00<?, ?it/s]load images:  50%|█████     | 1/2 [00:00<00:00,  8.90it/s]load images: 100%|██████████| 2/2 [00:00<00:00,  9.69it/s]
+372941 original Gaussians; strict read-only scene loading
+[DARA] mode=dual | ray_gate=True (tau_r=0.1000) | core_gate=True (kappa=0.8000)
+[DARA] output directory: logs/dara_audited/scannet/scene0140_00/completion_smoke/strict_v1_883b620ff2d4
+Uplifting features...
+Total time for preprocessing + uplifting 2 images: 1s
+STRICT_BUNDLE=logs/dara_audited/scannet/scene0140_00/completion_smoke/strict_v1_883b620ff2d4/72f269bc91a62113

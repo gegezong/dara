@@ -19,10 +19,13 @@ class DINOv2Dataset(BaseDataset):
         eigval_weighting=False,
         use_cuda=True,
         pca_subsample=500000,
+        inference_mode=False,
         **kwargs
     ):
         super().__init__(*args, **kwargs)
         self.model = DINOv2(dino_cfg, dino_ckpt).cuda()
+        self.inference_mode = inference_mode
+        if inference_mode: self.model.eval()
         self.n_components = n_components
         self.sliding_window = None
         if sliding_window is not None:
@@ -96,7 +99,7 @@ class DINOv2Dataset(BaseDataset):
         pca = PCA(n_components=self.n_components)
         if self.use_cuda:
             features -= features.mean(dim=0)
-            features /= features.std(dim=0)
+            features /= (features.std(dim=0).clamp_min(1e-8) if self.inference_mode else features.std(dim=0))
             pca_on = features
             if len(pca_on)>self.pca_subsample:
                 indices = np.random.choice(range(len(pca_on)), self.pca_subsample, replace=False)

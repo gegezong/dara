@@ -1,0 +1,6 @@
+{
+  "baseline_head": "dee05fa09af77e0821f2b65d20c8d09549e18ed2",
+  "required_existing_sources": "reports/completion_evidence/required_existing_sources.tar.gz",
+  "sha256": "2ebfe61daaddf9c7d3a0b5175aaa037ba24f0b627cd23bf7b22d80b127254b34",
+  "purpose": "Preexisting user files required by current evaluator/QSG imports and preserved application sources; restore only into an isolated checkout. These originals were not edited or staged."
+}

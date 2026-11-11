@@ -44,6 +44,10 @@ class LUDVIGUplift(LUDVIGBase):
         if implementation not in ('legacy', 'strict_v1'):
             raise ValueError('Unknown DARA implementation: ' + implementation)
         self.implementation = implementation
+        self.seed = getattr(cfg, 'seed', 0)
+        self.pixel_cache_root = getattr(cfg, 'pixel_cache', None) or self.config.get('pixel_cache', 'logs/dara_pixel_cache')
+        self.max_views = getattr(cfg, 'max_views', None) or self.config.get('max_views')
+        self.view_names = getattr(cfg, 'view_names', None) or self.config.get('view_names')
         if implementation == 'strict_v1' and load_ply:
             raise ValueError('strict_v1 must uplift on the original full 3DGS, without --load_ply')
         cli_mode = getattr(cfg, 'dara_mode', None)
@@ -53,6 +57,7 @@ class LUDVIGUplift(LUDVIGBase):
                 'ray': (True, False),
                 'core': (False, True),
                 'dual': (True, True),
+                'absolute': (True, False),
             }
             self.dara_config['ray_gate'], self.dara_config['core_gate'] = mode_map[cli_mode]
         if getattr(cfg, 'ray_threshold', None) is not None:
@@ -100,10 +105,13 @@ class LUDVIGUplift(LUDVIGBase):
                 f"_k{_fmt_ablation_value(self.dara_config['core_coverage'])}_sp"
             )
 
+        if cli_mode == 'absolute' and self.implementation != 'strict_v1':
+            raise ValueError('absolute mode requires strict_v1')
         if self.implementation == 'strict_v1':
             from utils.dara_gate import strict_config
             self.dara_config = strict_config(dara_cfg, cfg)
             experiment_name = self.dara_config['experiment_name']
+            dara_mode = self.dara_config['mode']
         self.dara_config['experiment_name'] = experiment_name
         self.config['dara'] = dict(self.dara_config)
 
@@ -122,6 +130,34 @@ class LUDVIGUplift(LUDVIGBase):
             )
         )
         print(f"[DARA] output directory: {self.logdir}")
+        if self.implementation == 'strict_v1':
+            from utils.dara_artifacts import local_extension_info
+            self.extension_info = local_extension_info()
+
+    def init_gaussians(self, cfg):
+        impl = getattr(cfg, 'dara_implementation', None) or self.config.get('dara', {}).get('implementation', 'legacy')
+        if impl != 'strict_v1':
+            return super().init_gaussians(cfg)
+        from utils.dara_cameras import load_cameras
+        from gaussiansplatting.scene import GaussianModel
+        from gaussiansplatting.arguments import PipelineParams
+        self.colmap_dir=cfg.colmap_dir
+        self.img_height,self.img_width=cfg.height,cfg.width
+        self.gaussian=GaussianModel(0)
+        source=cfg.gs_source
+        if os.path.isdir(source):
+            files=sorted(f for f in os.listdir(source) if f.endswith('.ply'))
+            if len(files)!=1: raise ValueError('Specify one exact original PLY')
+            source=os.path.join(source,files[0])
+        self.gaussian.load_ply(source)
+        self.gaussian.max_radii2D=torch.zeros(len(self.gaussian._xyz),device='cuda')
+        self.colmap_cameras=load_cameras(self.colmap_dir,cfg.height,cfg.width,
+            getattr(cfg,'view_names',None) or self.config.get('view_names'),
+            getattr(cfg,'max_views',None) or self.config.get('max_views'))
+        self.background_tensor=torch.zeros(3,device='cuda')
+        self.pipe=PipelineParams(ArgumentParser())
+        self.render_cameras=None
+        print(len(self.gaussian._xyz), 'original Gaussians; strict read-only scene loading')
 
     def uplift(self):
         """Initialize the dataset and uplift the feature maps it generates."""
@@ -136,21 +172,37 @@ class LUDVIGUplift(LUDVIGBase):
             return self.features
         t0 = time()
         print("Uplifting features...")
-        directory = self.config['feature'].pop(
-            'directory',
-            os.path.join(self.colmap_dir, 'images')
-        )
-        dataset = config_to_instance(
-            directory=directory,
-            gaussian=self.gaussian,
-            cameras=self.colmap_cameras,
-            render_fn=self.render,
-            scene=self.scene,
-            height=self.img_height,
-            width=self.img_width,
-            **self.config.feature,
-        )
-        loader = iter(dataset)
+        feature_cfg = dict(self.config.feature)
+        directory = feature_cfg.pop('directory', os.path.join(self.colmap_dir, 'images'))
+        if self.implementation == 'strict_v1':
+            cameras = sorted(self.colmap_cameras, key=lambda c: str(c.image_name))
+            if self.view_names:
+                by_name = {str(c.image_name): c for c in cameras}
+                if len(set(self.view_names)) != len(self.view_names):
+                    raise ValueError('Duplicate requested camera names')
+                cameras = [by_name[name] for name in self.view_names]
+            if self.max_views:
+                if self.max_views < 1: raise ValueError('max_views must be positive')
+                cameras = cameras[:self.max_views]
+            if not cameras: raise ValueError('No cameras selected')
+            self.colmap_cameras = cameras
+        factory = lambda: config_to_instance(
+            directory=directory, gaussian=self.gaussian, cameras=self.colmap_cameras,
+            render_fn=self.render, scene=self.scene, height=self.img_height,
+            width=self.img_width, **feature_cfg)
+        if self.implementation == 'strict_v1':
+            from utils.dara_artifacts import input_manifest, identity, PixelCache
+            from utils.dara_gate import geometry_hash
+            self.input_manifest = input_manifest(feature_cfg, directory, self.colmap_cameras, self.seed)
+            self.run_identity = dict(pixel_input=identity(self.input_manifest), geometry=geometry_hash(self.gaussian),
+                                     dara=self.dara_config, extension=self.extension_info['binary_sha256'])
+            self.logdir = os.path.join(self.logdir, identity(self.run_identity)[:16])
+            if os.path.exists(self.logdir):
+                raise FileExistsError('Refusing to overwrite a strict run: '+self.logdir)
+            self.pixel_dataset = PixelCache(self.pixel_cache_root, self.input_manifest, self.colmap_cameras, factory)
+            loader = iter(self.pixel_dataset)
+        else:
+            loader = iter(factory())
         result = uplifting(
             loader,
             self.gaussian,
@@ -162,11 +214,12 @@ class LUDVIGUplift(LUDVIGBase):
             implementation=self.implementation,
             ray_absolute=self.dara_config.get('ray_absolute', 0.0),
             return_audit=self.implementation == 'strict_v1',
+            support_drop_fraction=self.dara_config.get('support_drop_fraction', .5),
         )
         features, self.semantic_indices = result[:2]
         if self.implementation == 'strict_v1':
             self.uplift_audit = result[2]
-        if self.config.get('normalize', False):
+        if self.implementation != 'strict_v1' and self.config.get('normalize', False):
             print("l2-normalizing uplifted features.")
             features /= features.norm(dim=1, keepdim=True) + 1e-6
         print(
@@ -179,22 +232,16 @@ class LUDVIGUplift(LUDVIGBase):
         """Save features and visualizations or run evaluation if specified in configuration."""
         os.makedirs(self.logdir, exist_ok=True)
         if self.implementation == 'strict_v1':
-            import json
-            import hashlib
-            import diff_gaussian_rasterization as rasterizer
-            audit = dict(self.uplift_audit)
-            support = audit.pop('support')
-            np.save(os.path.join(self.logdir, 'support.npy'), support.cpu().numpy())
-            np.save(os.path.join(self.logdir, 'semantic_indices.npy'), self.semantic_indices.cpu().numpy())
-            audit['dara'] = dict(self.dara_config)
-            audit['extension_path'] = rasterizer._C.__file__
-            with open(audit['extension_path'], 'rb') as binary:
-                audit['extension_sha256'] = hashlib.sha256(binary.read()).hexdigest()
-            with open(os.path.join(self.logdir, 'audit.json'), 'w') as out:
-                json.dump(audit, out, indent=2)
+            from utils.dara_artifacts import save_bundle
+            save_bundle(self.logdir, self.gaussian, self.features, self.semantic_indices,
+                        self.uplift_audit, self.dara_config, self.extension_info,
+                        self.input_manifest, self.pixel_dataset.files, self.run_identity)
         cfg_path = os.path.join(self.logdir, "config.yaml")
         with open(cfg_path, "w") as out:
-            yaml.dump(self.config, out)
+            if self.implementation == 'strict_v1':
+                yaml.safe_dump(dict(self.config), out, sort_keys=False)
+            else:
+                yaml.dump(self.config, out)
         eval_kwargs = self.config.get("evaluation", dict())
         if "name" in eval_kwargs:
             eval_fn = config_to_instance(
@@ -222,8 +269,9 @@ class LUDVIGUplift(LUDVIGBase):
                         PCA(n_components=3).fit_transform(features.cpu().numpy())
                     ).cuda()
                 self.save_images(features, pca=self.features.shape[1]>3, **eval_kwargs)
-        self.gaussian.save_ply(os.path.join(self.logdir, "gaussians.ply"))
-        np.save(os.path.join(self.logdir, "features.npy"), self.features.cpu().numpy())
+        if self.implementation != "strict_v1":
+            self.gaussian.save_ply(os.path.join(self.logdir, "gaussians.ply"))
+            np.save(os.path.join(self.logdir, "features.npy"), self.features.cpu().numpy())
 
 
 if __name__ == "__main__":
@@ -239,7 +287,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--dara_mode",
         type=str,
-        choices=["baseline", "ray", "core", "dual"],
+        choices=["baseline", "ray", "core", "dual", "absolute"],
         default=None,
         help="Override DARA gate mode from YAML. Default YAML behavior is dual-axis.",
     )
@@ -258,9 +306,15 @@ if __name__ == "__main__":
 
     parser.add_argument('--dara_implementation', choices=['legacy', 'strict_v1'])
     parser.add_argument('--ray_absolute', type=float, default=None)
+    parser.add_argument('--support_drop_fraction', type=float)
+    parser.add_argument('--max_views', type=int)
+    parser.add_argument('--view_names', nargs='+')
+    parser.add_argument('--pixel_cache')
+    parser.add_argument('--seed', type=int, default=0)
     args = parser.parse_args()
-    reproducibility(0)
+    reproducibility(args.seed)
     model = LUDVIGUplift(args)
     model.uplift()
     model.save()
+    print("STRICT_BUNDLE=" + model.logdir)
     sys.exit()

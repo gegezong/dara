@@ -7,9 +7,10 @@ from utils.image import image_from_path
 from .base import BaseDataset
 
 class SlidingWindow:
-    def __init__(self, tile_ratios=[0.05, 0.1, 0.2, 0.3, 0.4, 0.5], stride_ratios=None):
+    def __init__(self, tile_ratios=[0.05, 0.1, 0.2, 0.3, 0.4, 0.5], stride_ratios=None, batch_size=None):
         self.tile_ratios = tile_ratios
         self.stride_ratios = self._stride_scaler(self.tile_ratios) if stride_ratios is None else stride_ratios
+        self.batch_size = batch_size
         self.clip_dim = 512
         self.device = 'cuda'
 
@@ -56,7 +57,8 @@ class SlidingWindow:
         tiles = unfold_func(image[None]).permute(2, 0, 1)
         tiles = tiles.reshape(-1, 3, kernel_size, kernel_size).to("cuda")
         with torch.no_grad():
-            clip_embeds = model.encode_image(tiles)
+            clip_embeds = (torch.cat([model.encode_image(batch) for batch in tiles.split(self.batch_size)])
+                           if self.batch_size else model.encode_image(tiles))
         clip_embeds /= clip_embeds.norm(dim=-1, keepdim=True)
 
         clip_embeds = clip_embeds.reshape((n_x, n_y, -1)) # (n_x, n_y, 512)
@@ -67,12 +69,12 @@ class SlidingWindow:
 
 
 class CLIPDataset(BaseDataset):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, clip_ckpt=None, batch_size=None, **kwargs):
         super().__init__(*args, **kwargs)
         tile_ratios = np.linspace(0.05, 0.5, 7)
         stride_ratios = np.interp(tile_ratios, [0.05, 0.15], [1.0, 0.5])
-        self.sliding_window = SlidingWindow(tile_ratios=tile_ratios, stride_ratios=stride_ratios)
-        self.model = OpenCLIPNetwork('cuda')
+        self.sliding_window = SlidingWindow(tile_ratios=tile_ratios, stride_ratios=stride_ratios, batch_size=batch_size)
+        self.model = OpenCLIPNetwork('cuda', checkpoint_path=clip_ckpt)
 
     def __getitem__(self, idx):
         img = image_from_path(self.directory, self.cameras[idx].image_name)

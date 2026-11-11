@@ -1,0 +1,19 @@
+../remote-home/yxy/DARA/diffusion/base.py:159: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at ../aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  A = A_coo.to_sparse_csr()
+......................./remote-home/yxy/DARA/utils/config.py:15: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmfgk6mby/synthetic/dino/strict_v1_e410bcb3b202/5a19003f6f826639/config.yaml' mode='r' encoding='UTF-8'>
+  path = yaml.safe_load(open(path, "r"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[DARA] mode=dual | ray_gate=True (tau_r=0.3000) | core_gate=True (kappa=0.4000)
+[DARA] output directory: /tmp/tmpmfgk6mby/synthetic/dino/strict_v1_e410bcb3b202
+Uplifting features...
+Total time for preprocessing + uplifting 2 images: 0s
+Generating edges from point cloud...
+0/12 | Elapsed: 00:00s | Querying 3 euclidean neighbors for each of the 12 Gaussians.12/12 | Elapsed: 00:00s | Querying 3 euclidean neighbors for each of the 12 Gaussians.
+.
+----------------------------------------------------------------------
+Ran 26 tests in 6.661s
+
+OK
+[QSG-Cut v2] Fixed graph cache: N=12, LUDVIG k=4, solver edges/node=2, directed cached edges=12.
+[QSG-Cut v2] first: candidate=3/12 (25.00%), pos_seed=1, neg_seed=9, seed_diff_iter=1, text_sigma=0.0909, selected=1/12 (8.333%), pair_scale=8.4590, median_degree=0.1182, flow=729, solver_nnz=8.
+[QSG-Cut v2] second: candidate=3/12 (25.00%), pos_seed=1, neg_seed=9, seed_diff_iter=13, text_sigma=0.1818, selected=3/12 (25.000%), pair_scale=1.9975, median_degree=0.5006, flow=610, solver_nnz=10.

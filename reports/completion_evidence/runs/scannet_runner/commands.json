@@ -1,0 +1,37 @@
+[
+  [
+    "ludvig_uplift.py",
+    "--config",
+    "configs/dara_strict_scannet.yaml",
+    "--gs_source",
+    "/remote-home/yxy/DARA/dataset/scannet/scene0140_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+    "--colmap_dir",
+    "/remote-home/yxy/DARA/dataset/scannet/scene0140_00",
+    "--tag",
+    "scene0140_00/completion_runner_smoke/scannet",
+    "--height",
+    "192",
+    "--width",
+    "256",
+    "--dara_mode",
+    "absolute",
+    "--ray_absolute",
+    "0.01",
+    "--support_drop_fraction",
+    "0.75",
+    "--pixel_cache",
+    "logs/dara_completion_pixel_cache",
+    "--max_views",
+    "2"
+  ],
+  [
+    "script/eval_scannet_strict.py",
+    "--scene",
+    "scene0140_00",
+    "--bundle",
+    "logs/dara_audited/scannet/scene0140_00/completion_runner_smoke/scannet/strict_v1_c42d7b3e4d3b/c19177ccfb1cacfe",
+    "--out",
+    "/remote-home/yxy/DARA/logs/dara_pipeline/scene0140_00/completion_runner_smoke/evaluation",
+    "--smoke"
+  ]
+]

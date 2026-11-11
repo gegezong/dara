@@ -36,12 +36,18 @@ class PipelineContract(unittest.TestCase):
             model.background_tensor=torch.zeros(3,device='cuda')
             model.pipe=PipelineParams(argparse.ArgumentParser())
         with tempfile.TemporaryDirectory() as tmp:
-            cfg={'dst_dir':tmp,'tag':'synthetic/dino','dara':{'implementation':'strict_v1','ray_absolute':.01},
-                 'feature':{'name':'tests.audit_dataset.AuditDataset'}}
+            from PIL import Image
+            Image.new('RGB',(9,9)).save(Path(tmp)/'synthetic.png')
+            cfg={'pixel_cache':str(Path(tmp)/'pixels'),'dst_dir':tmp,'tag':'synthetic/dino','dara':{'implementation':'strict_v1','ray_absolute':.01},
+                 'feature':{'name':'tests.audit_dataset.AuditDataset','directory':tmp}}
             args=argparse.Namespace(config=cfg,tag=None,load_ply=None,save_visualizations=False)
-            with patch.object(LUDVIGBase,'init_gaussians',init):
+            with patch.object(LUDVIGUplift,'init_gaussians',init):
                 m=LUDVIGUplift(args); m.uplift(); m.save()
             f,s,keep,audit=load_bundle(m.logdir,g)
+            from utils.config import Config
+            saved_config=Config(str(Path(m.logdir)/'config.yaml'))
+            self.assertEqual(saved_config['dara'],dict(m.config['dara']))
+            self.assertEqual(saved_config['feature'],dict(m.config['feature']))
             self.assertEqual(len(keep),12)
             self.assertEqual(audit['counts']['dual_pass'],audit['counts']['ray_pass']-audit['counts']['ray_pass_core_reject'])
             self.assertEqual(geometry_hash(g),before)
@@ -58,6 +64,10 @@ class PipelineContract(unittest.TestCase):
             values=graph()
             self.assertTrue(torch.isfinite(values).all())
             self.assertEqual(tuple(values.shape),(12,2))
+            from diffusion.qsg_cut import QSGCut
+            cut=QSGCut(graph,solver_edges_per_node=2)(rel,values.T,prompts=['first','second'])
+            self.assertEqual(tuple(cut.shape),tuple(rel.shape))
+            self.assertTrue(torch.isfinite(cut).all())
             ev=StrictLUDVIGCLIP.__new__(StrictLUDVIGCLIP)
             ev.gaussian=semantic; ev.render_gaussian=g; ev.semantic_indices=keep
             ev.pipe=m.pipe; ev.background_tensor=m.background_tensor

@@ -9,4 +9,6 @@ dara:
   support_drop_fraction: 0.50
 feature:
   name: predictors.clip.CLIPDataset
+  clip_ckpt: ./checkpoints/CLIP-ViT-B-16/open_clip_model.safetensors
+  batch_size: 16
 normalize: true

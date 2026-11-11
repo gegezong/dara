@@ -1,0 +1,40 @@
+{
+  "kind": "real smoke test, NOT paper performance",
+  "protocol": "3d",
+  "views": [
+    "frame_00041"
+  ],
+  "prompts": [
+    "green apple",
+    "jake",
+    "miffy",
+    "old camera",
+    "pikachu",
+    "pink ice cream",
+    "pirate hat",
+    "porcelain hand",
+    "red apple",
+    "red toy chair",
+    "rubber duck with buoy",
+    "rubber duck with hat",
+    "spatula",
+    "tesla door handle",
+    "toy cat statue",
+    "toy elephant",
+    "waldo"
+  ],
+  "direct": {
+    "iou": 5.481707230014863,
+    "localization": 76.47058823529412,
+    "acc_at_025": 0.0
+  },
+  "diffusion": {
+    "iou": 40.50413007839697,
+    "localization": 52.94117647058823,
+    "acc_at_025": 52.94117647058824
+  },
+  "graph_nodes": 307255,
+  "support_view_count": 2,
+  "finite_relevance": true,
+  "rgb_bitwise_unchanged": true
+}

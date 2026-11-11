@@ -1,0 +1,7 @@
+running build_ext
+/root/miniconda3/envs/dara_env/lib/python3.11/site-packages/torch/utils/cpp_extension.py:497: UserWarning: Attempted to use ninja as the BuildExtension backend but we could not find ninja.. Falling back to using the slow distutils backend.
+  warnings.warn(msg.format('we could not find ninja.'))
+/root/miniconda3/envs/dara_env/lib/python3.11/site-packages/torch/utils/cpp_extension.py:426: UserWarning: There are no g++ version bounds defined for CUDA version 11.8
+  warnings.warn(f'There are no {compiler_name} version bounds defined for CUDA version {cuda_str_version}')
+copying build/lib.linux-x86_64-cpython-311/diff_gaussian_rasterization/_C.cpython-311-x86_64-linux-gnu.so -> diff_gaussian_rasterization
+Built strict extension: /remote-home/yxy/DARA/gaussiansplatting/submodules/diff-gaussian-rasterization/diff_gaussian_rasterization/_C.cpython-311-x86_64-linux-gnu.so

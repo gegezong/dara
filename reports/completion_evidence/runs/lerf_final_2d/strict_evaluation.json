@@ -1,0 +1,41 @@
+{
+  "implementation": "strict_v1",
+  "runtime_sources": {
+    "git_head": "dee05fa09af77e0821f2b65d20c8d09549e18ed2",
+    "sha256": {
+      "script/eval_dara_strict.py": "86d04fd38e655167e9177856dda4918cac29efc3943a2ac25f5a9e3b56304281",
+      "diffusion/clip.py": "0e9ffe129819e20ea8486d4d9e4abfb42f22cba9a1aa5dc5980489ebb4f46b04",
+      "diffusion/base.py": "022d7362bcf115afee4e8de71f0c6a7aefd10f831b5d37f22e3d5b6d34318872",
+      "ludvig_clip.py": "faebce4995c99a75739c7189027fdf8669af0e2e44ef3a0dabab19ec2d5d99ed",
+      "utils/dara_semantics.py": "d12cb1cc76503957c9e391e64f8d686b3eb8c8387a670d74a989b0e057bb39d6"
+    }
+  },
+  "clip_bundle": "/tmp/dara_completion_final/figurines/completion_chunked_runner/clip/strict_v1_238e1b45dfab/5bb5f25502b23b81",
+  "dino_bundle": "/tmp/dara_completion_final/figurines/completion_chunked_runner/dinov2/strict_v1_238e1b45dfab/805bc5ddd6bedf67",
+  "render_geometry": "full original 3DGS",
+  "semantic_nodes": 307255,
+  "selection": "DINO gated support ranking; common original IDs for CLIP and DINO",
+  "support_drop_fraction": 0.5,
+  "config": {
+    "dst_dir": "/tmp/dara_completion_final",
+    "evaluate": "dataset/lerf_ovs/label",
+    "diffusion_cfg": {
+      "num_neighbors": 64,
+      "num_iterations": 200,
+      "feature_bandwidth": 0.5,
+      "reg_bandwidth": 2,
+      "logreg": 0.001
+    },
+    "evaluation": {
+      "cutoff": 0.5,
+      "smooth": 5
+    },
+    "evaluation_diffusion": {
+      "cutoff": 0
+    }
+  },
+  "protocol": "2d",
+  "clip_audit_sha256": "f5c429c20b9dba457fe6ce167652783c3dc5c5760b18bbcb1f3cf14779fa9807",
+  "dino_audit_sha256": "05c2e7abde939dff88cb3d5cba4a06029c00a07b3114a1e081f43f5d2a2d3ab7",
+  "kind": "real smoke test, NOT paper performance"
+}

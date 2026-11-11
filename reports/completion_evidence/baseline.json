@@ -1,0 +1,17 @@
+{
+  "head": "dee05fa09af77e0821f2b65d20c8d09549e18ed2",
+  "protected_source_sha256": {
+    "applications/dara/dara_palette_texture.py": "f5b9f378d0a93c6600bdc63dfde2343b65ba8cf503067428f81943bd752312ae",
+    "applications/dara/dara_palette.py": "6667a6566885c3d8a6cf47031cefe731449df19917d465cf1fb16f1f4d3e7e2f",
+    "applications/dara/ludvig_extract_target_gaussians_dara.py": "92ddf0db0c35f41dc94d2cd59aa2a42f8f5542ec1f2901aa4b465b6edc845865",
+    "applications/dara/ludvig_extract_target_gaussians.py": "be91247029ac71cb90fc9eb89edefa69c36a72218f680e2ececd9222a7a14fc7",
+    "applications/dara/dara_edit.py": "189b76d90a091595842deefb269a104e671438a4917180551d17b50b513ded5c",
+    "applications/dara/dara_run.py": "cb9b5aa6bb2d75b8da43677882ef5070cab47926498796f2f53d867518edfa8c",
+    "applications/visualization/visualize_scannet_semantic.py": "9d5bfe714a510d52a931b97dd43b4a526494cfe87465772bffbad88f58bd2d19",
+    "applications/visualization/visualize_scannet_seg.py": "c56c5c2a3cf973a91c3531c4ca8c62bbfb11e6795ec4e19f16a523a7b66ca9e9",
+    "diffusion/qsg_cut.py": "15ae1959b7700f37a1e4c3846b7619a6b759cfd7f7e6e5ab800e29ced73fcbc2",
+    "ludvig_clip.py": "faebce4995c99a75739c7189027fdf8669af0e2e44ef3a0dabab19ec2d5d99ed",
+    "script/eval_scannet.py": "7826a2e9858ceaba8f6b14282585e4e062e3bf9b14fc1bf4c811a1669a8a5dac",
+    "configs/lerf_eval_qsg.yaml": "b4d11e3987bc2b03963f6ba4b56def4d45f2325d3bc058b7dd70242650f8cbe8"
+  }
+}

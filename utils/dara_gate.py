@@ -2,6 +2,7 @@
 import hashlib
 import json
 import math
+import warnings
 import torch
 import torch.nn.functional as F
 
@@ -15,15 +16,19 @@ def strict_config(values, args=None):
                support_drop_fraction=0.50)
     cfg.update({k: v for k, v in values.items() if k in cfg})
     if args is not None:
-        for key in ('ray_threshold', 'ray_absolute', 'core_coverage'):
+        for key in ('ray_threshold', 'ray_absolute', 'core_coverage', 'support_drop_fraction'):
             value = getattr(args, key, None)
             if value is not None:
                 cfg[key] = value
-        mode = getattr(args, 'dara_mode', None)
+        mode = getattr(args, 'dara_mode', None) or values.get('mode')
         if mode is not None:
             cfg['ray_gate'], cfg['core_gate'] = {
                 'baseline': (False, False), 'ray': (True, False),
-                'core': (False, True), 'dual': (True, True)}[mode]
+                'core': (False, True), 'dual': (True, True), 'absolute': (True, False)}[mode]
+            if mode == 'absolute': cfg['ray_threshold'] = 0.0
+    if args is None and values.get('mode'):
+        from argparse import Namespace
+        return strict_config(values, Namespace(dara_mode=values['mode']))
     if cfg['ray_absolute'] is None:
         raise ValueError('strict_v1 requires explicit ray_absolute; the historical repository defines no tau_a')
     for key in ('ray_threshold', 'ray_absolute'):
@@ -31,8 +36,13 @@ def strict_config(values, args=None):
             raise ValueError(key + ' must be finite in [0,1]')
     if not math.isfinite(cfg['core_coverage']) or not 0 < cfg['core_coverage'] <= 1:
         raise ValueError('core_coverage must be finite in (0,1]')
-    if cfg['support_drop_fraction'] != 0.5:
-        raise ValueError('strict_v1 specifies dropping the lowest support 50%')
+    if not math.isfinite(cfg['support_drop_fraction']) or not 0 <= cfg['support_drop_fraction'] <= 1:
+        raise ValueError('support_drop_fraction must be in [0,1]')
+    if cfg['ray_gate'] and cfg['core_gate'] and cfg['ray_absolute'] >= 1-cfg['core_coverage']:
+        warnings.warn('Core Gate is mathematically redundant: tau_a >= 1-kappa', RuntimeWarning)
+    requested_mode = (getattr(args, 'dara_mode', None) if args else None) or values.get('mode')
+    cfg['mode'] = requested_mode or ('dual' if cfg['ray_gate'] and cfg['core_gate'] else
+                                  'ray' if cfg['ray_gate'] else 'core' if cfg['core_gate'] else 'baseline')
     identity = json.dumps(cfg, sort_keys=True).encode()
     cfg['experiment_name'] = 'strict_v1_' + hashlib.sha256(identity).hexdigest()[:12]
     return cfg
@@ -40,6 +50,8 @@ def strict_config(values, args=None):
 
 def select_support(support, drop_fraction=0.5):
     """Drop floor(N*fraction), retain ties by original ID, return original order."""
+    if not math.isfinite(drop_fraction) or not 0 <= drop_fraction <= 1:
+        raise ValueError("drop_fraction must be in [0,1]")
     support = support.reshape(-1)
     if not torch.isfinite(support).all() or (support < 0).any():
         raise ValueError('Support must be finite and nonnegative')
@@ -64,9 +76,11 @@ def geometry_hash(gaussian):
 
 @torch.no_grad()
 def uplifting_strict(loader, gaussian, resolution=None, ray_gate=True, core_gate=True,
-                     ray_threshold=.30, ray_absolute=None, core_coverage=.40):
+                     ray_threshold=.30, ray_absolute=None, core_coverage=.40, support_drop_fraction=.5):
     strict_config(dict(ray_gate=ray_gate, core_gate=core_gate, ray_threshold=ray_threshold,
-                       ray_absolute=ray_absolute, core_coverage=core_coverage))
+                       ray_absolute=ray_absolute, core_coverage=core_coverage, support_drop_fraction=support_drop_fraction))
+    from .dara_artifacts import local_extension_info
+    local_extension_info()
     support = torch.zeros_like(gaussian._opacity, dtype=torch.float32)
     stats = torch.zeros(6, device=support.device, dtype=torch.int64)
     numerator = None
@@ -100,9 +114,9 @@ def uplifting_strict(loader, gaussian, resolution=None, ray_gate=True, core_gate
     if numerator is None:
         raise ValueError('Cannot uplift an empty camera sequence')
     features = normalize_aggregate(numerator, support)
-    keep = select_support(support)
+    keep = select_support(support, support_drop_fraction)
     counts = dict(zip(STAT_NAMES, stats.cpu().tolist()))
-    audit = dict(implementation='strict_v1', counts=counts,
+    audit = dict(implementation='strict_v1', support_drop_fraction=support_drop_fraction, counts=counts,
                  views=camera_names, cameras_sha256=camera_digest.hexdigest(), support=support.reshape(-1),
                  nonzero_support=int((support > 0).sum()),
                  input_gaussians=len(support), semantic_gaussians=len(keep),

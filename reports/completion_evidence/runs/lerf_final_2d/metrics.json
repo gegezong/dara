@@ -1,0 +1,58 @@
+{
+  "kind": "real smoke test, NOT paper performance",
+  "protocol": "2d",
+  "views": [
+    "frame_00041"
+  ],
+  "prompts": [
+    "green apple",
+    "jake",
+    "miffy",
+    "old camera",
+    "pikachu",
+    "pink ice cream",
+    "pirate hat",
+    "porcelain hand",
+    "red apple",
+    "red toy chair",
+    "rubber duck with buoy",
+    "rubber duck with hat",
+    "spatula",
+    "tesla door handle",
+    "toy cat statue",
+    "toy elephant",
+    "waldo"
+  ],
+  "direct": {
+    "iou": 5.481703896220888,
+    "localization": 76.47058823529412,
+    "acc_at_025": 0.0
+  },
+  "diffusion": {
+    "iou": 41.55832440415599,
+    "localization": 64.70588235294117,
+    "acc_at_025": 52.94117647058824
+  },
+  "graph_nodes": 307255,
+  "support_view_count": 2,
+  "sam_enabled": false,
+  "evaluation_runs": 1,
+  "direct_runs": [
+    [
+      5.481703896220888,
+      76.47058823529412,
+      0.0
+    ]
+  ],
+  "diffusion_runs": [
+    [
+      41.55832440415599,
+      64.70588235294117,
+      52.94117647058824
+    ]
+  ],
+  "degenerate_queries": [],
+  "finite_relevance": true,
+  "rgb_bitwise_unchanged": true,
+  "selection_export": "diffusion 3D threshold; auxiliary export for 2d protocol"
+}

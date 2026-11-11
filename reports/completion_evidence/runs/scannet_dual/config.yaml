@@ -1,0 +1,15 @@
+!!python/object/new:utils.config.Config
+dictitems:
+  dara:
+    core_coverage: 0.8
+    core_gate: true
+    experiment_name: strict_v1_883b620ff2d4
+    implementation: strict_v1
+    ray_absolute: 0.0
+    ray_gate: true
+    ray_threshold: 0.1
+    support_drop_fraction: 0.5
+  dst_dir: logs/dara_audited/scannet
+  feature:
+    name: predictors.scannet.ScanNetDataset
+  normalize: true

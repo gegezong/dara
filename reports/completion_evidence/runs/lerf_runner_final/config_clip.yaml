@@ -1,0 +1,13 @@
+dst_dir: /tmp/dara_completion_final
+dara:
+  implementation: strict_v1
+  ray_gate: true
+  core_gate: true
+  ray_threshold: 0.1
+  core_coverage: 0.8
+  support_drop_fraction: 0.5
+feature:
+  name: predictors.clip.CLIPDataset
+  clip_ckpt: ./checkpoints/CLIP-ViT-B-16/open_clip_model.safetensors
+  batch_size: 16
+normalize: true

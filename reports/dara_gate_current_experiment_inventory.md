@@ -1,5 +1,7 @@
 # DARA-Gate：现有数据、配置和正式实验待定项
 
+> 后续工程化更新（2026-11-10）：下文保留审计当时结论。真实 CLIP/DINO 端到端验证、ScanNet 严格评估、可配置筛选和缓存来源校验的最新状态见 [实现补全报告](dara_gate_implementation_completion.md)。
+
 本清单来自仓库文件及本地数据的只读调查，不是新制定的实验矩阵。按用户最新指令，正式消融、参数扫描和支持度比例扫描均暂停。机器可读证据：[project_inventory.json](audit_evidence/project_inventory.json)。
 
 ## 1. LERF-OVS 实际配置

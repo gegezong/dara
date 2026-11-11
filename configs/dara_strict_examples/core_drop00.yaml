@@ -1,0 +1,11 @@
+# Executable ScanNet example. Supply --ray_absolute explicitly.
+dst_dir: logs/dara_audited/scannet
+dara:
+  implementation: strict_v1
+  mode: core
+  ray_threshold: 0.10
+  core_coverage: 0.80
+  support_drop_fraction: 0
+feature:
+  name: predictors.scannet.ScanNetDataset
+normalize: true

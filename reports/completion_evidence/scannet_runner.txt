@@ -1,0 +1,3 @@
+Running uplift_scannet log: /remote-home/yxy/DARA/logs/dara_pipeline/scene0140_00/completion_runner_smoke/uplift_scannet.txt
+Running evaluation log: /remote-home/yxy/DARA/logs/dara_pipeline/scene0140_00/completion_runner_smoke/evaluation.txt
+Completed: /remote-home/yxy/DARA/logs/dara_pipeline/scene0140_00/completion_runner_smoke

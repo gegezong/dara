@@ -1,0 +1,52 @@
+{
+  "kind": "diagnostic only; not paper performance",
+  "runs": [
+    {
+      "name": "scannet_runner",
+      "pipeline_log_directory": "/remote-home/yxy/DARA/logs/dara_pipeline/scene0140_00/completion_runner_smoke",
+      "complete": true,
+      "bundles": {
+        "scannet": "logs/dara_audited/scannet/scene0140_00/completion_runner_smoke/scannet/strict_v1_c42d7b3e4d3b/c19177ccfb1cacfe"
+      }
+    },
+    {
+      "name": "lerf_runner_failed",
+      "pipeline_log_directory": "/remote-home/yxy/DARA/logs/dara_pipeline/figurines/completion_final_runner",
+      "complete": false
+    },
+    {
+      "name": "lerf_runner_final",
+      "pipeline_log_directory": "/remote-home/yxy/DARA/logs/dara_pipeline/figurines/completion_chunked_runner",
+      "complete": true,
+      "bundles": {
+        "dinov2": "/tmp/dara_completion_final/figurines/completion_chunked_runner/dinov2/strict_v1_238e1b45dfab/805bc5ddd6bedf67",
+        "clip": "/tmp/dara_completion_final/figurines/completion_chunked_runner/clip/strict_v1_238e1b45dfab/5bb5f25502b23b81"
+      }
+    },
+    {
+      "name": "lerf_final_2d",
+      "evaluation_directory": "/tmp/dara_completion_final/figurines/completion_chunked_runner/evaluation_2d",
+      "complete": true
+    },
+    {
+      "name": "lerf_final_3d",
+      "evaluation_directory": "/tmp/dara_completion_final/figurines/completion_chunked_3d",
+      "complete": true
+    },
+    {
+      "name": "scannet_dual",
+      "bundle": "/remote-home/yxy/DARA/logs/dara_audited/scannet/scene0140_00/completion_smoke/strict_v1_883b620ff2d4/72f269bc91a62113",
+      "complete": true
+    },
+    {
+      "name": "lerf_dino_original",
+      "bundle": "/remote-home/yxy/DARA/logs/dara_audited/figurines/completion_smoke/dinov2/strict_v1_883b620ff2d4/56f1155dc29d3dba",
+      "complete": true
+    },
+    {
+      "name": "lerf_clip_original",
+      "bundle": "/remote-home/yxy/DARA/logs/dara_audited/figurines/completion_smoke/clip/strict_v1_883b620ff2d4/2afae2e634266399",
+      "complete": true
+    }
+  ]
+}

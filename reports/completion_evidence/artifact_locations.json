@@ -1,0 +1,32 @@
+[
+  {
+    "workspace_link": "/remote-home/yxy/DARA/logs/dara_audited/scannet/scene0140_00/completion_smoke/strict_v1_883b620ff2d4/72f269bc91a62113/features.npy",
+    "artifact": "/tmp/dara_completion_artifacts/logs/dara_audited/scannet/scene0140_00/completion_smoke/strict_v1_883b620ff2d4/72f269bc91a62113/features.npy",
+    "sha256": "3f2f9927cf2260bf2dea899ffa0ab50ba76576b7d29c5f19d2564f4405fdba84"
+  },
+  {
+    "workspace_link": "/remote-home/yxy/DARA/logs/dara_audited/scannet/scene0140_00/completion_smoke/strict_v1_883b620ff2d4/72f269bc91a62113/gaussians.ply",
+    "artifact": "/tmp/dara_completion_artifacts/logs/dara_audited/scannet/scene0140_00/completion_smoke/strict_v1_883b620ff2d4/72f269bc91a62113/gaussians.ply",
+    "sha256": "11672e87f5037ebf15185e8abc2033895ea41ccc903516fde3e597463c0e83d2"
+  },
+  {
+    "workspace_link": "/remote-home/yxy/DARA/logs/dara_audited/figurines/completion_smoke/dinov2/strict_v1_883b620ff2d4/56f1155dc29d3dba/features.npy",
+    "artifact": "/tmp/dara_completion_artifacts/logs/dara_audited/figurines/completion_smoke/dinov2/strict_v1_883b620ff2d4/56f1155dc29d3dba/features.npy",
+    "sha256": "a19346f68dda86cce769e7b7fdf324f3d08390d48f0f3371ad855062c26ebf9c"
+  },
+  {
+    "workspace_link": "/remote-home/yxy/DARA/logs/dara_audited/figurines/completion_smoke/dinov2/strict_v1_883b620ff2d4/56f1155dc29d3dba/gaussians.ply",
+    "artifact": "/tmp/dara_completion_artifacts/logs/dara_audited/figurines/completion_smoke/dinov2/strict_v1_883b620ff2d4/56f1155dc29d3dba/gaussians.ply",
+    "sha256": "0cbf033e4cd85d8a4ccec95542a648dfdf915d3ade039bb2f0f2814d33d430ea"
+  },
+  {
+    "workspace_link": "/remote-home/yxy/DARA/logs/dara_audited/figurines/completion_smoke/clip/strict_v1_883b620ff2d4/2afae2e634266399/features.npy",
+    "artifact": "/tmp/dara_completion_artifacts/logs/dara_audited/figurines/completion_smoke/clip/strict_v1_883b620ff2d4/2afae2e634266399/features.npy",
+    "sha256": "becf70210a0f705dbaeb73ca2d4fcc988d71a9ad363a983dce2bda3fb21222ac"
+  },
+  {
+    "workspace_link": "/remote-home/yxy/DARA/logs/dara_audited/figurines/completion_smoke/clip/strict_v1_883b620ff2d4/2afae2e634266399/gaussians.ply",
+    "artifact": "/tmp/dara_completion_artifacts/logs/dara_audited/figurines/completion_smoke/clip/strict_v1_883b620ff2d4/2afae2e634266399/gaussians.ply",
+    "sha256": "0cbf033e4cd85d8a4ccec95542a648dfdf915d3ade039bb2f0f2814d33d430ea"
+  }
+]

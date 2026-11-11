@@ -1,0 +1,4 @@
+Running uplift_dinov2 log: /remote-home/yxy/DARA/logs/dara_pipeline/figurines/completion_chunked_runner/uplift_dinov2.txt
+Running uplift_clip log: /remote-home/yxy/DARA/logs/dara_pipeline/figurines/completion_chunked_runner/uplift_clip.txt
+Running evaluation log: /remote-home/yxy/DARA/logs/dara_pipeline/figurines/completion_chunked_runner/evaluation.txt
+Completed: /remote-home/yxy/DARA/logs/dara_pipeline/figurines/completion_chunked_runner
