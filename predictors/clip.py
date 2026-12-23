@@ -33,12 +33,12 @@ class SlidingWindow:
             dtype=torch.float32,
         )
         for tile_ratio, stride_ratio in zip(self.tile_ratios, self.stride_ratios):
-            kernel_size = int(tile_ratio * h_img)
-            stride_h = stride_w = int(kernel_size * stride_ratio)
+            kernel_size = max(1, min(w_img, int(tile_ratio * h_img)))
+            stride_h = stride_w = max(1, int(kernel_size * stride_ratio))
             clip_embeds = self.tile_and_embed(image, model, kernel_size, stride_h, stride_w) # ()
             clip_embeds = clip_embeds.permute(2, 0, 1)[None] # (1, 512, n_x + 1, n_y + 1)
             multiscale_clip_embed += F.interpolate(clip_embeds, (h_img, w_img), mode='bilinear').squeeze()
-        multiscale_clip_embed /= multiscale_clip_embed.norm(dim=0, keepdim=True)
+        multiscale_clip_embed = F.normalize(multiscale_clip_embed, dim=0, eps=1e-8)
 
         return multiscale_clip_embed
 
@@ -59,7 +59,7 @@ class SlidingWindow:
         with torch.no_grad():
             clip_embeds = (torch.cat([model.encode_image(batch) for batch in tiles.split(self.batch_size)])
                            if self.batch_size else model.encode_image(tiles))
-        clip_embeds /= clip_embeds.norm(dim=-1, keepdim=True)
+        clip_embeds = F.normalize(clip_embeds, dim=-1, eps=1e-6)
 
         clip_embeds = clip_embeds.reshape((n_x, n_y, -1)) # (n_x, n_y, 512)
         clip_embeds = torch.concat((clip_embeds, clip_embeds[:, [-1], :]), dim=1) # (n_x, n_y + 1, D)
@@ -69,15 +69,19 @@ class SlidingWindow:
 
 
 class CLIPDataset(BaseDataset):
-    def __init__(self, *args, clip_ckpt=None, batch_size=None, **kwargs):
+    def __init__(self, *args, clip_ckpt=None, batch_size=None, resize_to_camera=False, **kwargs):
         super().__init__(*args, **kwargs)
+        self.resize_to_camera = resize_to_camera
         tile_ratios = np.linspace(0.05, 0.5, 7)
         stride_ratios = np.interp(tile_ratios, [0.05, 0.15], [1.0, 0.5])
         self.sliding_window = SlidingWindow(tile_ratios=tile_ratios, stride_ratios=stride_ratios, batch_size=batch_size)
         self.model = OpenCLIPNetwork('cuda', checkpoint_path=clip_ckpt)
 
     def __getitem__(self, idx):
-        img = image_from_path(self.directory, self.cameras[idx].image_name)
-        h, w = img.shape[1:]
+        camera = self.cameras[idx]
+        img = image_from_path(self.directory, camera.image_name)
+        if self.resize_to_camera:
+            img = F.interpolate(img[None], size=(camera.image_height, camera.image_width),
+                                mode="bilinear", align_corners=False)[0]
         feature_map = self.sliding_window(img, self.model)
-        return feature_map.to(torch.float32), self.cameras[idx]
+        return feature_map.to(torch.float32), camera

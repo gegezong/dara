@@ -4,6 +4,11 @@ import torch
 from script.eval_scannet import nyu40_dict, calculate_metrics
 
 TARGET_IDS = [1,2,3,4,5,6,7,8,9,10,11,12,14,16,24,28,33,34,36]
+CLASS_SETS = {
+    19: TARGET_IDS,
+    15: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 33, 34],
+    10: [1, 2, 4, 5, 6, 7, 8, 9, 10, 33],
+}
 POLICY = 'strict_full_scene_abstain_v1'
 
 
@@ -38,3 +43,50 @@ def score_full_scene(labels, opacity, predictions):
                 per_class_iou=ious.tolist(),valid_gt_vertices=int((gt>0).sum()),
                 missing_predictions_on_valid_gt=int(((gt>0)&(predictions==0)).sum()),
                 label_ids=TARGET_IDS,unpredicted_label=0,opacity_ignore_threshold=.1)
+
+@torch.no_grad()
+def protocol_scores(features, ids, labels, opacity, text_embeddings):
+    """Score OpenGaussian class subsets and retain exact bootstrap counts."""
+    from utils.dara_semantics import validate_indices
+
+    validate_indices(ids, len(labels))
+    if (labels.ndim != 1 or opacity.shape != labels.shape or
+            features.shape != (len(ids), text_embeddings.shape[1]) or
+            len(text_embeddings) != len(TARGET_IDS) or
+            not torch.isfinite(text_embeddings).all() or
+            not torch.isfinite(features).all() or not torch.isfinite(opacity).all()):
+        raise ValueError("Invalid ScanNet feature, text or geometry inputs")
+    vectors = torch.nn.functional.normalize(features.float(), dim=1)
+    text = torch.nn.functional.normalize(text_embeddings.float(), dim=1)
+    similarities = vectors @ text.T
+    observed = vectors.norm(dim=1) > 0
+    result = {}
+    for classes, target in CLASS_SETS.items():
+        mapped_gt = torch.zeros_like(labels)
+        for label, nyu_id in enumerate(target, 1):
+            mapped_gt[labels == nyu_id] = label
+        mapped_gt[opacity < .1] = 0
+        valid = mapped_gt > 0
+        predictions = torch.zeros_like(labels)
+        columns = [TARGET_IDS.index(nyu_id) for nyu_id in target]
+        predictions[ids[observed]] = similarities[observed][:, columns].argmax(dim=1) + 1
+        n = classes + 1
+        confusion = torch.bincount(mapped_gt[valid] * n + predictions[valid], minlength=n*n).reshape(n, n)
+        inter = confusion.diagonal()[1:]
+        gt_count = confusion.sum(dim=1)[1:]
+        pred_count = confusion.sum(dim=0)[1:]
+        union = gt_count + pred_count - inter
+        present = gt_count > 0
+        if not present.any():
+            raise ValueError(f"No evaluable GT vertices in the {classes}-class protocol")
+        result[str(classes)] = dict(
+            mIoU=float((inter[present] / union[present]).mean()),
+            mAcc=float((inter[present] / gt_count[present]).mean()),
+            overall_accuracy=float(inter.sum() / gt_count.sum()),
+            label_ids=target, valid_points=int(valid.sum()),
+            abstentions=int(confusion[:, 0].sum()),
+            intersection=inter.tolist(), union=union.tolist(),
+            correct=inter.tolist(), total=gt_count.tolist(),
+            predicted=pred_count.tolist(), confusion_matrix=confusion.tolist(),
+        )
+    return result

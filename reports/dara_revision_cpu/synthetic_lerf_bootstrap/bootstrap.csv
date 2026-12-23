@@ -1,0 +1,4 @@
+kind,dataset,metric,series,label,unit,estimate,bootstrap_mean,bootstrap_std,ci95_low,ci95_high
+synthetic,lerf,miou,reference,SYNTHETIC_reference,percent,25.0,24.895000000000003,11.691159004796877,0.0,50.0
+synthetic,lerf,miou,candidate,SYNTHETIC_candidate,percent,50.0,49.895,11.691159004796878,25.0,75.0
+synthetic,lerf,miou,candidate_minus_reference,SYNTHETIC_candidate - SYNTHETIC_reference,percentage_points,25.0,25.0,0.0,25.0,25.0

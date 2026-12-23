@@ -19,6 +19,7 @@ def uplifting(
     ray_absolute=None,
     return_audit=False,
     support_drop_fraction=.5,
+    gaussian_count_threshold=None,
 ):
     """
     Performs 2D-to-3D uplifting by weighted aggregation of pixel features.
@@ -51,7 +52,8 @@ def uplifting(
     if implementation == "strict_v1":
         from .dara_gate import uplifting_strict
         result = uplifting_strict(loader, gaussian, resolution, ray_gate, core_gate,
-                                  ray_threshold, ray_absolute, core_coverage, support_drop_fraction)
+                                  ray_threshold, ray_absolute, core_coverage, support_drop_fraction,
+                                  gaussian_count_threshold)
         return result if return_audit else result[:2]
     if implementation != "legacy":
         raise ValueError("Unknown DARA implementation: " + implementation)

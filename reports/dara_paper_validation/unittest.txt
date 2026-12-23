@@ -1,0 +1,54 @@
+test_distances_equal_original_across_chunk_boundary (test_dara_completion.ChunkedGraphContract.test_distances_equal_original_across_chunk_boundary) ... ok
+test_config_modes_and_ratios_reach_actual_solver (test_dara_completion.CompletionCUDAContracts.test_config_modes_and_ratios_reach_actual_solver) ... ok
+test_single_node_graph_is_finite_and_explicit (test_dara_completion.CompletionCUDAContracts.test_single_node_graph_is_finite_and_explicit) ... /remote-home/yxy/DARA/diffusion/base.py:159: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at ../aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  A = A_coo.to_sparse_csr()
+ok
+test_stale_and_wrong_extension_are_rejected (test_dara_completion.CompletionCUDAContracts.test_stale_and_wrong_extension_are_rejected) ... ok
+test_five_modes_and_filter_identities (test_dara_completion.CompletionContracts.test_five_modes_and_filter_identities) ... ok
+test_pixel_cache_reuses_only_pixels_and_rejects_corruption (test_dara_completion.CompletionContracts.test_pixel_cache_reuses_only_pixels_and_rejects_corruption) ... ok
+test_same_length_permuted_gt_is_rejected (test_dara_completion.CompletionContracts.test_same_length_permuted_gt_is_rejected) ... ok
+test_scannet_abstention_does_not_shrink_denominator (test_dara_completion.CompletionContracts.test_scannet_abstention_does_not_shrink_denominator) ... ok
+test_repeat_only_sam_and_average_original_metrics (test_dara_completion.SAMProtocolContract.test_repeat_only_sam_and_average_original_metrics) ... ok
+test_count_and_weight_are_distinct (test_dara_diagnostics.ConditionalCoreMetrics.test_count_and_weight_are_distinct) ... ok
+test_empty_ray_is_undefined_and_roundoff_is_retained (test_dara_diagnostics.ConditionalCoreMetrics.test_empty_ray_is_undefined_and_roundoff_is_retained) ... ok
+test_invalid_paired_comparison_rejected (test_dara_diagnostics.ConditionalCoreMetrics.test_invalid_paired_comparison_rejected) ... ok
+test_config_exact_identity_validation (test_dara_gate.CPUContract.test_config_exact_identity_validation) ... ok
+test_filter_ties_small_scene_and_zero_support (test_dara_gate.CPUContract.test_filter_ties_small_scene_and_zero_support) ... ok
+test_random_overlap_theorem (test_dara_gate.CPUContract.test_random_overlap_theorem) ... ok
+test_safe_normalization_and_channel_axis (test_dara_gate.CPUContract.test_safe_normalization_and_channel_axis) ... ok
+test_all_modes_anisotropy_rotation_full_ray_max (test_dara_gate.CUDAContract.test_all_modes_anisotropy_rotation_full_ray_max) ... ok
+test_alpha_cutoff_and_early_termination (test_dara_gate.CUDAContract.test_alpha_cutoff_and_early_termination) ... ok
+test_complete_ray_across_cuda_batches (test_dara_gate.CUDAContract.test_complete_ray_across_cuda_batches) ... ok
+test_core_no_fallback_and_redundancy (test_dara_gate.CUDAContract.test_core_no_fallback_and_redundancy) ... ok
+test_legacy_fallbacks_remain_separate (test_dara_gate.CUDAContract.test_legacy_fallbacks_remain_separate) ... ok
+test_multiple_pass_absolute_inclusive_and_occlusion (test_dara_gate.CUDAContract.test_multiple_pass_absolute_inclusive_and_occlusion) ... ok
+test_multiview_solver_and_no_geometry_mutation (test_dara_gate.CUDAContract.test_multiview_solver_and_no_geometry_mutation) ... ok
+test_off_axis_projected_covariance (test_dara_gate.CUDAContract.test_off_axis_projected_covariance) ... ok
+test_support_channel_invariant_and_legacy_bug_preserved (test_dara_gate.CUDAContract.test_support_channel_invariant_and_legacy_bug_preserved) ... ok
+test_real_rasterizer_separates_relevance_and_3d_selection (test_dara_paper.PaperCUDA.test_real_rasterizer_separates_relevance_and_3d_selection) ... ok
+test_ablations_route_to_independent_switches (test_dara_paper.PaperMath.test_ablations_route_to_independent_switches) ... ok
+test_float_cut_matches_full_energy_enumeration (test_dara_paper.PaperMath.test_float_cut_matches_full_energy_enumeration) ... ok
+test_knn_and_rbf (test_dara_paper.PaperMath.test_knn_and_rbf) ... ok
+test_propagation_is_synchronous_and_anchored (test_dara_paper.PaperMath.test_propagation_is_synchronous_and_anchored) ... ok
+test_registers_are_present_and_excluded_from_patch_grid (test_dara_paper.PaperMath.test_registers_are_present_and_excluded_from_patch_grid) ... ok
+test_relevance_matches_four_binary_softmaxes (test_dara_paper.PaperMath.test_relevance_matches_four_binary_softmaxes) ... ok
+test_scannet_counts_opacity_and_class_mean (test_dara_paper.PaperMath.test_scannet_counts_opacity_and_class_mean) ... ok
+test_support_threshold_boundary (test_dara_paper.PaperMath.test_support_threshold_boundary) ... ok
+test_config_to_saved_bundle_graph_and_evaluation_render (test_dara_pipeline.PipelineContract.test_config_to_saved_bundle_graph_and_evaluation_render) ... /remote-home/yxy/DARA/utils/config.py:15: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp3h803m8r/synthetic/dino/strict_v1_e410bcb3b202/88b602adcde3d78e/config.yaml' mode='r' encoding='UTF-8'>
+  path = yaml.safe_load(open(path, "r"))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+[DARA] mode=dual | ray_gate=True (tau_r=0.3000) | core_gate=True (kappa=0.4000)
+[DARA] output directory: /tmp/tmp3h803m8r/synthetic/dino/strict_v1_e410bcb3b202
+Uplifting features...
+Total time for preprocessing + uplifting 2 images: 0s
+Generating edges from point cloud...
+0/12 | Elapsed: 00:00s | Querying 3 euclidean neighbors for each of the 12 Gaussians.12/12 | Elapsed: 00:00s | Querying 3 euclidean neighbors for each of the 12 Gaussians.
+ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 7.263s
+
+OK
+[QSG-Cut v2] Fixed graph cache: N=12, LUDVIG k=4, solver edges/node=2, directed cached edges=12.
+[QSG-Cut v2] first: candidate=3/12 (25.00%), pos_seed=1, neg_seed=9, seed_diff_iter=1, text_sigma=0.0909, selected=1/12 (8.333%), pair_scale=8.4590, median_degree=0.1182, flow=729, solver_nnz=8.
+[QSG-Cut v2] second: candidate=3/12 (25.00%), pos_seed=1, neg_seed=9, seed_diff_iter=13, text_sigma=0.1818, selected=3/12 (25.000%), pair_scale=1.9975, median_degree=0.5006, flow=610, solver_nnz=10.

@@ -2,6 +2,8 @@
 
 This repository contains code for [LUDVIG: Learning-free Uplifting of 2D Visual features to Gaussian Splatting scenes](https://juliettemarrie.github.io/ludvig/), published at **ICCV 2025**. LUDVIG uses a learning-free approach to uplift visual features from models such as DINOv2, SAM, and CLIP into 3D Gaussian Splatting scenes. It refines 3D features, such as coarse segmentation masks, based on a graph diffusion process that incorporates the 3D geometry of the scene and DINOv2 feature similarities. We evaluate on foreground/background and open-vocabulary object segmentation tasks.
 
+The [DARA project map](PROJECT_MAP.md) links the paper workflow and historical experiment entry points. See the [implementation audit](DARA_IMPLEMENTATION_AUDIT.md) and [reviewer revision notes](DARA_REVISION_CPU_PROGRESS.md) for configuration, reproduction commands, and validation results.
+
 ![LUDVIG Main Figure](figure.png)
 
 *Illustration of the inverse and forward rendering between 2D visual features (produced by DINOv2) and a 3D Gaussian Splatting scene. In the inverse rendering (or uplifting) phase, features are created for each 3D Gaussian by aggregating coarse 2D features over all viewing directions. For forward rendering, the 3D features are projected on any given viewing direction as in regular Gaussian Splatting.*

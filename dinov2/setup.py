@@ -43,20 +43,19 @@ def get_autocast_dtype(config):
         return torch.float
 
 
-def build_model_for_eval(config, pretrained_weights=None):
+def build_model_for_eval(config, pretrained_weights=None, device="cuda"):
     model, _ = build_model_from_cfg(config, only_teacher=True)
     if pretrained_weights is not None:
-        load_pretrained_weights(model, pretrained_weights, "teacher")
+        load_pretrained_weights(model, pretrained_weights, "teacher",
+                                strict=config.student.get("num_register_tokens", 0) > 0)
     else:
         print("No pretrained weights.")
-    #model.eval()
-    model.cuda()
-    return model
+    return model.to(device)
 
 
-def setup_and_build_model(config_file, pretrained_weights=None):
+def setup_and_build_model(config_file, pretrained_weights=None, device="cuda"):
     cudnn.benchmark = True
     config = get_cfg_from_args(config_file)
-    model = build_model_for_eval(config, pretrained_weights)
+    model = build_model_for_eval(config, pretrained_weights, device=device)
     autocast_dtype = get_autocast_dtype(config)
     return model, autocast_dtype

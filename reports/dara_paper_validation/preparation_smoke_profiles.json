@@ -1,0 +1,293 @@
+{
+  "scannet_scene0062": {
+    "identity": "bbf6e7d6bdada05842957441580c6d9f2e6bfb9a0c51442584a1deef94e20d47",
+    "original_gaussians": 51610,
+    "semantic_gaussians": 51610,
+    "undirected_edges": 898137,
+    "support_filter_triggered": false,
+    "stage_profiles": {
+      "dino": {
+        "seconds": 30.786886914007482,
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "peak_allocated_bytes": 51173888,
+        "peak_reserved_bytes": 67108864
+      },
+      "clip": {
+        "seconds": 0.4748235040024156,
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "peak_allocated_bytes": 690326016,
+        "peak_reserved_bytes": 836763648
+      },
+      "graph_and_propagation": {
+        "seconds": 1.509193531004712,
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "peak_allocated_bytes": 573681152,
+        "peak_reserved_bytes": 666894336
+      }
+    },
+    "peak_allocated_bytes": 690326016,
+    "peak_reserved_bytes": 836763648,
+    "wall_seconds": 40.07795653800713,
+    "runtime_sources": {
+      "git_head": "ef39d160353ac549bfe1ce71c417da1db204d7b1",
+      "sha256": {
+        "utils/dara_paper.py": "a18911f06f2dd3b8899352d8fafc440c6c969e4b7b51e5930b51d603ab40f0f8",
+        "utils/dara_gate.py": "0e96d1450e2fa7fbee3445645317e25890e3a00b609441c3d1f2ffca1770a5f3",
+        "utils/dara_cameras.py": "426b46a5b72455408ecf22a2bbbf04f3f0bf029cfee978762b4eeae57fc2c9db",
+        "utils/dara_artifacts.py": "161002ea6d96d9ce0510a881dad9e0febf29e8892be913307032f6879a3d4bd0",
+        "utils/image.py": "973b239f29727fb9bdbc763156820a7b8dd9ef54cd0a657d99e551e8242eb4b2",
+        "diffusion/dara_graph.py": "1b75b9ff61889b79a83e89ef29db2ebdea0e5bb6a35d21bd141532ed064035bd",
+        "gaussiansplatting/scene/gaussian_model.py": "dec0d2e928c44139fb418524ebd0d7af54e121048df211e566d9caaad5ee1a09"
+      }
+    },
+    "extension": {
+      "sources": {
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/apply_weights.cu": "45d2d8a1dfe827013fe8ca1cd16f0e0311dd565f94e97c50ab8bb8f38b70bf6a",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/apply_weights.h": "4a5eead05e015d33c8969735781e078286803e8b24c30432e33dc949aa13417e",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/auxiliary.h": "f3a1a046df7e68076ecb15f145aa682e51c7e69b0054d6cd59c3cadc217f918a",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/backward.cu": "f37bd8192453b05b299c54d060649ab12d114d46cef0a54d728fc130f23c99d6",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/backward.h": "b2f10cc1b3fc2367872fb08a9f91c73c54e22f1a37f8080aef439daf00252a91",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/config.h": "86d90fe26989e5a991104842961341d1bcb4374d5068dcb2a56d63a9017f8d65",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/forward.cu": "7c7e941c2a1bd0733fa746380a7530e337d34a750b44c7728f6fb2a843a2cbb4",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/forward.h": "9ddb3935c60398ebb904370ebc827a19b9d3ee3df3eea013a983f5bc770b0520",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/rasterizer.h": "fd892ebc90dcf9e71e594cb333556d7d622796ba3d8c03d43f256c3948c5f96b",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/rasterizer_impl.cu": "c02da900d9898b0da905031837c16dab9762cb11f95a92b53a287ee8f73f4cc7",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/rasterizer_impl.h": "58b97a9728e24d41602a2ac3e8eace025cfd3228de6e75033dc458d0303a46f4",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/ext.cpp": "cb851800b0e9362935b4d3140c8c6493a32cbb11e2497a0da391c0afe491272c",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.cu": "bdaff822da46b0380d57d222c6a752c50fd361ea09bdf2a7b9e9debe8829997e",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.h": "9bcdcee31d091e70488fca40cfdc050d35bbdeb68db4947e304a9936bfbfa58f",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/setup.py": "47fa9fbacfdf474f88abdfa9dc83c1010ca405c012dff3bcf9258446697e0200"
+      },
+      "binary_sha256": "04ed39fe260e584a2bf72f5dcffbec8ec26f7c51c9541879d0e53a4e0657601c",
+      "torch": "2.5.1+cu118",
+      "cuda": "11.8",
+      "path": "/remote-home/yxy/DARA/gaussiansplatting/submodules/diff-gaussian-rasterization/diff_gaussian_rasterization/_C.cpython-311-x86_64-linux-gnu.so"
+    },
+    "aggregate_audits": {
+      "dino": {
+        "implementation": "strict_v1",
+        "support_drop_fraction": 0.5,
+        "counts": {
+          "associations": 3677337,
+          "ray_pass": 548222,
+          "core_pass": 1167094,
+          "dual_pass": 351547,
+          "ray_pass_core_reject": 196675,
+          "weight_exceeds_rho": 0
+        },
+        "views": [
+          "0",
+          "100"
+        ],
+        "cameras_sha256": "df7acfbeafcb48ec4a54dec4e2ccd773b6fd8dafc473d3bc3f504ac41967fb9d",
+        "nonzero_support": 8152,
+        "input_gaussians": 51610,
+        "semantic_gaussians": 51610,
+        "core_redundant_by_bound": false,
+        "geometry_sha256": "a37bf6b5c7b4324545e1b0039b63be58103bdc2026ebd7472a162ec35ef0b4e6"
+      },
+      "clip": {
+        "implementation": "strict_v1",
+        "support_drop_fraction": 0.5,
+        "counts": {
+          "associations": 3677337,
+          "ray_pass": 548222,
+          "core_pass": 1167094,
+          "dual_pass": 351547,
+          "ray_pass_core_reject": 196675,
+          "weight_exceeds_rho": 0
+        },
+        "views": [
+          "0",
+          "100"
+        ],
+        "cameras_sha256": "df7acfbeafcb48ec4a54dec4e2ccd773b6fd8dafc473d3bc3f504ac41967fb9d",
+        "nonzero_support": 8152,
+        "input_gaussians": 51610,
+        "semantic_gaussians": 51610,
+        "core_redundant_by_bound": false,
+        "geometry_sha256": "a37bf6b5c7b4324545e1b0039b63be58103bdc2026ebd7472a162ec35ef0b4e6"
+      }
+    },
+    "artifacts": {
+      "base_graph.npz": "a5572d26e2939d0ccd2ca5b6885052d6c9910b513f43804d99ed6fc617cbe5e2",
+      "support.npy": "f5636e005da9cc8ac7b2f1fefd8c1272ebe4e7e2055fd6dad7fbb4c69c9e0121",
+      "original_ids.npy": "16e5ce6e2612e16e9c3828484b0f30279dcf460e2fd6c5ff2b4ec908a55c36e3",
+      "clip_initial.npy": "30ca11dda7601d64b3e5082af7a13e81669df7fe61c6e777e31e478ab8ecf278",
+      "clip.npy": "998acb6e8ffb839f3762eaa84ae3cc993e1ac914a919f803052f88efb522334f",
+      "dino.npy": "37170f897ed79f707b2330fe3211f8959d62a051d7819262615bfb72e97de80e"
+    },
+    "gate": {
+      "implementation": "strict_v1",
+      "ray_gate": true,
+      "core_gate": true,
+      "ray_threshold": 0.2,
+      "ray_absolute": 0.01,
+      "core_coverage": 0.8,
+      "support_drop_fraction": 0.5,
+      "gaussian_count_threshold": 400000,
+      "mode": "dual",
+      "experiment_name": "strict_v1_e8f6c30b0a5e"
+    },
+    "feature_source_files": [
+      {
+        "/remote-home/yxy/DARA/dataset/scannet/scene0062_00/color/0.jpg": "fa69c040bec9a6da5d763533f9d09a25d7af17c98d72b8e6ea2b71af84730744",
+        "/remote-home/yxy/DARA/dataset/scannet/scene0062_00/color/100.jpg": "ba1e45428c1008f98d3c8fb452057b24b9b7cbb8864bc53e094b22b2fb8f977f",
+        "/remote-home/yxy/DARA/checkpoints/dinov2_vitg14_reg4_pretrain.pth": "746ecb8c6301c645c5c855be91687d274587d6e48fdaec4a729753160b34a283",
+        "/remote-home/yxy/DARA/dinov2/configs/vitg14_reg_pretrain.yaml": "8b78bd7d8ba43280b1170fbbc39eec27afc32a0811d7e00f49ce176d98c02f61"
+      },
+      {
+        "/remote-home/yxy/DARA/dataset/scannet/scene0062_00/language_features/0_s.npy": "c8a2b5658ef9fd8e3106afae4a9284a4cf9135efc5cfd4c43a3e86d7a588f6af",
+        "/remote-home/yxy/DARA/dataset/scannet/scene0062_00/language_features/0_f.npy": "ad1b519ac6f744440f2a10e98f1a5e8f8611d9b610526e2b47e92cdc5b01c957",
+        "/remote-home/yxy/DARA/dataset/scannet/scene0062_00/language_features/100_s.npy": "06a99fa2710563863a5d4308b848817f592341f419a57185943fde16939d451c",
+        "/remote-home/yxy/DARA/dataset/scannet/scene0062_00/language_features/100_f.npy": "f825f9c89a5caf058b781eee2553e6ca4f909f017899ccc633c37976c9ecdf4a"
+      }
+    ],
+    "dino_device": "cpu"
+  },
+  "lerf_ramen_subset": {
+    "identity": "81e874922ceb087cf5e8b84c0996ee6f3133f5ecd547beabf5ab1ec41ebcce3a",
+    "original_gaussians": 24000,
+    "semantic_gaussians": 24000,
+    "undirected_edges": 463951,
+    "support_filter_triggered": false,
+    "stage_profiles": {
+      "dino": {
+        "seconds": 31.696219990000827,
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "peak_allocated_bytes": 39991296,
+        "peak_reserved_bytes": 48234496
+      },
+      "clip": {
+        "seconds": 15.668489325005794,
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "peak_allocated_bytes": 724484608,
+        "peak_reserved_bytes": 815792128
+      },
+      "graph_and_propagation": {
+        "seconds": 0.3325724309979705,
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "peak_allocated_bytes": 272785920,
+        "peak_reserved_bytes": 325058560
+      }
+    },
+    "peak_allocated_bytes": 724484608,
+    "peak_reserved_bytes": 815792128,
+    "wall_seconds": 55.984732940996764,
+    "runtime_sources": {
+      "git_head": "ef39d160353ac549bfe1ce71c417da1db204d7b1",
+      "sha256": {
+        "utils/dara_paper.py": "a18911f06f2dd3b8899352d8fafc440c6c969e4b7b51e5930b51d603ab40f0f8",
+        "utils/dara_gate.py": "0e96d1450e2fa7fbee3445645317e25890e3a00b609441c3d1f2ffca1770a5f3",
+        "utils/dara_cameras.py": "426b46a5b72455408ecf22a2bbbf04f3f0bf029cfee978762b4eeae57fc2c9db",
+        "utils/dara_artifacts.py": "161002ea6d96d9ce0510a881dad9e0febf29e8892be913307032f6879a3d4bd0",
+        "utils/image.py": "973b239f29727fb9bdbc763156820a7b8dd9ef54cd0a657d99e551e8242eb4b2",
+        "diffusion/dara_graph.py": "1b75b9ff61889b79a83e89ef29db2ebdea0e5bb6a35d21bd141532ed064035bd",
+        "gaussiansplatting/scene/gaussian_model.py": "dec0d2e928c44139fb418524ebd0d7af54e121048df211e566d9caaad5ee1a09"
+      }
+    },
+    "extension": {
+      "sources": {
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/apply_weights.cu": "45d2d8a1dfe827013fe8ca1cd16f0e0311dd565f94e97c50ab8bb8f38b70bf6a",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/apply_weights.h": "4a5eead05e015d33c8969735781e078286803e8b24c30432e33dc949aa13417e",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/auxiliary.h": "f3a1a046df7e68076ecb15f145aa682e51c7e69b0054d6cd59c3cadc217f918a",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/backward.cu": "f37bd8192453b05b299c54d060649ab12d114d46cef0a54d728fc130f23c99d6",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/backward.h": "b2f10cc1b3fc2367872fb08a9f91c73c54e22f1a37f8080aef439daf00252a91",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/config.h": "86d90fe26989e5a991104842961341d1bcb4374d5068dcb2a56d63a9017f8d65",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/forward.cu": "7c7e941c2a1bd0733fa746380a7530e337d34a750b44c7728f6fb2a843a2cbb4",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/forward.h": "9ddb3935c60398ebb904370ebc827a19b9d3ee3df3eea013a983f5bc770b0520",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/rasterizer.h": "fd892ebc90dcf9e71e594cb333556d7d622796ba3d8c03d43f256c3948c5f96b",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/rasterizer_impl.cu": "c02da900d9898b0da905031837c16dab9762cb11f95a92b53a287ee8f73f4cc7",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/cuda_rasterizer/rasterizer_impl.h": "58b97a9728e24d41602a2ac3e8eace025cfd3228de6e75033dc458d0303a46f4",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/ext.cpp": "cb851800b0e9362935b4d3140c8c6493a32cbb11e2497a0da391c0afe491272c",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.cu": "bdaff822da46b0380d57d222c6a752c50fd361ea09bdf2a7b9e9debe8829997e",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.h": "9bcdcee31d091e70488fca40cfdc050d35bbdeb68db4947e304a9936bfbfa58f",
+        "gaussiansplatting/submodules/diff-gaussian-rasterization/setup.py": "47fa9fbacfdf474f88abdfa9dc83c1010ca405c012dff3bcf9258446697e0200"
+      },
+      "binary_sha256": "04ed39fe260e584a2bf72f5dcffbec8ec26f7c51c9541879d0e53a4e0657601c",
+      "torch": "2.5.1+cu118",
+      "cuda": "11.8",
+      "path": "/remote-home/yxy/DARA/gaussiansplatting/submodules/diff-gaussian-rasterization/diff_gaussian_rasterization/_C.cpython-311-x86_64-linux-gnu.so"
+    },
+    "aggregate_audits": {
+      "dino": {
+        "implementation": "strict_v1",
+        "support_drop_fraction": 0.5,
+        "counts": {
+          "associations": 773202,
+          "ray_pass": 263327,
+          "core_pass": 314978,
+          "dual_pass": 188086,
+          "ray_pass_core_reject": 75241,
+          "weight_exceeds_rho": 0
+        },
+        "views": [
+          "frame_00006",
+          "frame_00024"
+        ],
+        "cameras_sha256": "3181157a701d386552d3fea01bb623275bfb611701b667d38689ec888f12c892",
+        "nonzero_support": 8756,
+        "input_gaussians": 24000,
+        "semantic_gaussians": 24000,
+        "core_redundant_by_bound": false,
+        "geometry_sha256": "ae2e795d819712fa53574096e6469e92c08e88d24caf4374e4cceebffcc6013f"
+      },
+      "clip": {
+        "implementation": "strict_v1",
+        "support_drop_fraction": 0.5,
+        "counts": {
+          "associations": 773202,
+          "ray_pass": 263327,
+          "core_pass": 314978,
+          "dual_pass": 188086,
+          "ray_pass_core_reject": 75241,
+          "weight_exceeds_rho": 0
+        },
+        "views": [
+          "frame_00006",
+          "frame_00024"
+        ],
+        "cameras_sha256": "3181157a701d386552d3fea01bb623275bfb611701b667d38689ec888f12c892",
+        "nonzero_support": 8756,
+        "input_gaussians": 24000,
+        "semantic_gaussians": 24000,
+        "core_redundant_by_bound": false,
+        "geometry_sha256": "ae2e795d819712fa53574096e6469e92c08e88d24caf4374e4cceebffcc6013f"
+      }
+    },
+    "artifacts": {
+      "base_graph.npz": "0738598560f4574c3113bb3f697ac197cb430bd1722b72c676a81ffa93f075f9",
+      "support.npy": "cab6de371251d4f4b590797595b83af0b39bf290a8e30219c10d3e2dd1a6659f",
+      "original_ids.npy": "b59305902e194deca602cfa775e72dfcc843d9911b251341b8b9417fdb69c29c",
+      "clip_initial.npy": "4915ce509071d530da518c4bbba77421b0be6953ecb1c3bbc2765847bd7f5592",
+      "clip.npy": "e8935b12d95d21a1abd5a489e0cfada4b1b1d99159b34a268f228350951247b7",
+      "dino.npy": "ffb6bdff5fef800b1b1143be9ac6adb0ff329c3fde16f3259bb981adacdc9edd"
+    },
+    "gate": {
+      "implementation": "strict_v1",
+      "ray_gate": true,
+      "core_gate": true,
+      "ray_threshold": 0.2,
+      "ray_absolute": 0.01,
+      "core_coverage": 0.8,
+      "support_drop_fraction": 0.5,
+      "gaussian_count_threshold": 400000,
+      "mode": "dual",
+      "experiment_name": "strict_v1_e8f6c30b0a5e"
+    },
+    "feature_source_files": [
+      {
+        "/remote-home/yxy/DARA/dataset/lerf_ovs/ramen/images/frame_00006.jpg": "e3fadbcd37c238dd81fcf9ce7ae9501c8aefbb3cb66bb14542733a9089be5a5e",
+        "/remote-home/yxy/DARA/dataset/lerf_ovs/ramen/images/frame_00024.jpg": "b0a456628e386ace6f1e39808eee88a78874d520f3b864d4516ed7672b12f0b5",
+        "/remote-home/yxy/DARA/checkpoints/dinov2_vitg14_reg4_pretrain.pth": "746ecb8c6301c645c5c855be91687d274587d6e48fdaec4a729753160b34a283",
+        "/remote-home/yxy/DARA/dinov2/configs/vitg14_reg_pretrain.yaml": "8b78bd7d8ba43280b1170fbbc39eec27afc32a0811d7e00f49ce176d98c02f61"
+      },
+      {
+        "/remote-home/yxy/DARA/dataset/lerf_ovs/ramen/images/frame_00006.jpg": "e3fadbcd37c238dd81fcf9ce7ae9501c8aefbb3cb66bb14542733a9089be5a5e",
+        "/remote-home/yxy/DARA/dataset/lerf_ovs/ramen/images/frame_00024.jpg": "b0a456628e386ace6f1e39808eee88a78874d520f3b864d4516ed7672b12f0b5",
+        "/remote-home/yxy/DARA/checkpoints/CLIP-ViT-B-16/open_clip_model.safetensors": "3f25d29d3cc74e1d25d47e0593b4dd0864ced1e9b4d8e486a247ca4502f227f1"
+      }
+    ],
+    "dino_device": "cpu"
+  }
+}

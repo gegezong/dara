@@ -1,0 +1,1 @@
+{"kind": "synthetic", "gt_provenance": "Independent artificial test mask", "views": [{"scene": "synthetic", "view": "example", "before": "before.png", "after": "after.png", "target_gt_mask": "target_gt_mask.png", "selection_projection_mask": "selection_projection_mask.png"}]}

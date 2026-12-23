@@ -1,3 +1,4 @@
+import logging
 import os
 import random
 import subprocess
@@ -7,11 +8,13 @@ import numpy as np
 import torch
 from torch import nn
 
-def load_pretrained_weights(model, pretrained_weights, checkpoint_key):
+logger = logging.getLogger(__name__)
+
+def load_pretrained_weights(model, pretrained_weights, checkpoint_key, strict=False):
     if urlparse(pretrained_weights).scheme:  # If it looks like an URL
         state_dict = torch.hub.load_state_dict_from_url(pretrained_weights, map_location="cpu")
     else:
-        state_dict = torch.load(pretrained_weights, map_location="cpu")
+        state_dict = torch.load(pretrained_weights, map_location="cpu", weights_only=True)
     if checkpoint_key is not None and checkpoint_key in state_dict:
         logger.info(f"Take key {checkpoint_key} in provided checkpoint dict")
         state_dict = state_dict[checkpoint_key]
@@ -19,7 +22,7 @@ def load_pretrained_weights(model, pretrained_weights, checkpoint_key):
     state_dict = {k.replace("module.", ""): v for k, v in state_dict.items()}
     # remove `backbone.` prefix induced by multicrop wrapper
     state_dict = {k.replace("backbone.", ""): v for k, v in state_dict.items()}
-    msg = model.load_state_dict(state_dict, strict=False)
+    model.load_state_dict(state_dict, strict=strict)
 
 
 def fix_random_seeds(seed=31):

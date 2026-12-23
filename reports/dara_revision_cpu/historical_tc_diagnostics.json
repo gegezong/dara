@@ -1,0 +1,626 @@
+{
+  "kind": "historical_partial_diagnostic",
+  "projection_threshold": 0.5,
+  "encoding": "legacy per-image normalized JPEG projection",
+  "nt_mae": null,
+  "missing": "unmasked before and paired after renders for the same selection",
+  "experiments": [
+    {
+      "scene": "teatime",
+      "query": "paper napkin",
+      "asset": "logs/lerf/teatime/extraction/baseline/paper_napkin",
+      "metadata": {
+        "prompt": "paper napkin",
+        "threshold_spec": "0.1",
+        "threshold_value": 0.1,
+        "num_gaussians": 600000,
+        "num_target_gaussians": 12127,
+        "num_background_gaussians": 587873,
+        "target_fraction": 0.020211666666666666,
+        "dara": {
+          "mode": "baseline",
+          "ray_threshold": 0.3,
+          "core_coverage": 0.4,
+          "experiment_name": "baseline"
+        },
+        "diffusion": {
+          "num_neighbors": 32,
+          "num_iterations": 200,
+          "feature_bandwidth": 5.0,
+          "reg_bandwidth": 1.0
+        },
+        "source_gaussians": "logs/lerf/teatime/dinov2/gaussians.ply",
+        "scene_dir": "/remote-home/yxy/DARA/dataset/lerf_ovs/teatime",
+        "original_gs_source": "/remote-home/yxy/DARA/dataset/lerf_ovs/teatime/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "target_slug": "paper_napkin"
+      },
+      "tc_mean": 0.784186051235575,
+      "rows": [
+        {
+          "view": "frame_00002",
+          "projected_mask": "logs/lerf/teatime/extraction/baseline/paper_napkin/masks/frame_00002.jpg",
+          "projected_sha256": "f4045005b2319b09224e86ced9f18cbea022a8cb8500beb2b67146d2b0649760",
+          "target_labelme": "dataset/lerf_ovs/label/teatime/frame_00002.json",
+          "target_sha256": "560c32aae11937f5bd52d8416314c8383e8dddc7f859b05a45db8d3a1820d21b",
+          "tc": 0.9018691588785047,
+          "target_pixels": 5350,
+          "covered_target_pixels": 4825,
+          "selection_pixels": 8992
+        },
+        {
+          "view": "frame_00025",
+          "projected_mask": "logs/lerf/teatime/extraction/baseline/paper_napkin/masks/frame_00025.jpg",
+          "projected_sha256": "2d5a1b8da6138e8e0d5752ae0cab0a0a5aded0e8d761944ba297226df14d166a",
+          "target_labelme": "dataset/lerf_ovs/label/teatime/frame_00025.json",
+          "target_sha256": "e9e57e2e21699e06dd842019dd4509b7a4da7b927f2ca431c6bfbbff9ffa8831",
+          "tc": 0.53287841191067,
+          "target_pixels": 1612,
+          "covered_target_pixels": 859,
+          "selection_pixels": 3092
+        },
+        {
+          "view": "frame_00043",
+          "projected_mask": "logs/lerf/teatime/extraction/baseline/paper_napkin/masks/frame_00043.jpg",
+          "projected_sha256": "02abe506d07b720749d871bf703127ac300a80256c60f28d77c102693aba437e",
+          "target_labelme": "dataset/lerf_ovs/label/teatime/frame_00043.json",
+          "target_sha256": "8110dfab2f8cc2778d52f6985c1c2eafd17a80a7758a8ccf5067a8b5d5edc0ec",
+          "tc": 0.7509197939661516,
+          "target_pixels": 8154,
+          "covered_target_pixels": 6123,
+          "selection_pixels": 13200
+        },
+        {
+          "view": "frame_00107",
+          "projected_mask": "logs/lerf/teatime/extraction/baseline/paper_napkin/masks/frame_00107.jpg",
+          "projected_sha256": "bb206bd577dc998b32d476381634dbc3c5c9bd244e42411c7802f8b05dc25d3e",
+          "target_labelme": "dataset/lerf_ovs/label/teatime/frame_00107.json",
+          "target_sha256": "da9049baf22b223f23716493203ca217623ba63d463a37fbe97fb8aff64ae3ac",
+          "tc": 0.8597791798107256,
+          "target_pixels": 12680,
+          "covered_target_pixels": 10902,
+          "selection_pixels": 17062
+        },
+        {
+          "view": "frame_00140",
+          "projected_mask": "logs/lerf/teatime/extraction/baseline/paper_napkin/masks/frame_00140.jpg",
+          "projected_sha256": "dbfc1c6b4127eb2a6351c5965bc9c293d8dfbe7eb25c3c0755e4d51ab22b3fa4",
+          "target_labelme": "dataset/lerf_ovs/label/teatime/frame_00140.json",
+          "target_sha256": "d290e3e334a7720812c8d48ecd8198c98b9d85b9d2c225ce3432e8a97fc39013",
+          "tc": 0.8754837116118231,
+          "target_pixels": 36437,
+          "covered_target_pixels": 31900,
+          "selection_pixels": 51558
+        }
+      ]
+    },
+    {
+      "scene": "waldo_kitchen",
+      "query": "toaster",
+      "asset": "logs/lerf/waldo_kitchen/extraction/baseline/toaster",
+      "metadata": {
+        "prompt": "toaster",
+        "threshold_spec": "otsu",
+        "threshold_value": 0.263671875,
+        "num_gaussians": 600000,
+        "num_target_gaussians": 10463,
+        "num_background_gaussians": 589537,
+        "target_fraction": 0.017438333333333333,
+        "dara": {
+          "mode": "baseline",
+          "ray_threshold": 0.3,
+          "core_coverage": 0.4,
+          "experiment_name": "baseline"
+        },
+        "diffusion": {
+          "num_neighbors": 32,
+          "num_iterations": 200,
+          "feature_bandwidth": 5.0,
+          "reg_bandwidth": 1.0
+        },
+        "source_gaussians": "logs/lerf/waldo_kitchen/dinov2/gaussians.ply",
+        "scene_dir": "/remote-home/yxy/DARA/dataset/lerf_ovs/waldo_kitchen",
+        "original_gs_source": "/remote-home/yxy/DARA/dataset/lerf_ovs/waldo_kitchen/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "target_slug": "toaster"
+      },
+      "tc_mean": 0.7836454703832753,
+      "rows": [
+        {
+          "view": "frame_00053",
+          "projected_mask": "logs/lerf/waldo_kitchen/extraction/baseline/toaster/masks/frame_00053.jpg",
+          "projected_sha256": "21f34ec5d33e8eff572e1ca1c15b75237c0436fa4a2cc4fdda2ab2e9df74b379",
+          "target_labelme": "dataset/lerf_ovs/label/waldo_kitchen/frame_00053.json",
+          "target_sha256": "b25703d0d3ce98a65159cc61413f67b35cc82ce002fe9629238fe914a56074c7",
+          "tc": 0.7836454703832753,
+          "target_pixels": 9184,
+          "covered_target_pixels": 7197,
+          "selection_pixels": 19950
+        }
+      ]
+    },
+    {
+      "scene": "figurines",
+      "query": "green apple",
+      "asset": "logs_old2/lerf/figurines/extraction/baseline/green_apple",
+      "metadata": {
+        "prompt": "green apple",
+        "threshold_spec": "otsu",
+        "threshold_value": 0.333984375,
+        "num_gaussians": 600000,
+        "num_target_gaussians": 3558,
+        "num_background_gaussians": 596442,
+        "target_fraction": 0.00593,
+        "dara": {
+          "mode": "baseline",
+          "ray_threshold": 0.3,
+          "core_coverage": 0.4,
+          "experiment_name": "baseline"
+        },
+        "diffusion": {
+          "num_neighbors": 32,
+          "num_iterations": 200,
+          "feature_bandwidth": 5.0,
+          "reg_bandwidth": 1.0
+        },
+        "source_gaussians": "logs/lerf/figurines/dinov2/gaussians.ply",
+        "scene_dir": "/remote-home/yxy/DARA/dataset/lerf_ovs/figurines",
+        "original_gs_source": "/remote-home/yxy/DARA/dataset/lerf_ovs/figurines/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "target_slug": "green_apple"
+      },
+      "tc_mean": 0.9390466877806699,
+      "rows": [
+        {
+          "view": "frame_00041",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/green_apple/masks/frame_00041.jpg",
+          "projected_sha256": "bfa9fc1049020372e62999f18e91549cfb54911a169bfef36a9fe2ba34f328b7",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00041.json",
+          "target_sha256": "0511a663bee01558620ff15da6dc66d9e13e0139762407de709861d6cb51853a",
+          "tc": 0.9515803631472763,
+          "target_pixels": 7435,
+          "covered_target_pixels": 7075,
+          "selection_pixels": 7788
+        },
+        {
+          "view": "frame_00105",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/green_apple/masks/frame_00105.jpg",
+          "projected_sha256": "f764b3896ec9a4dbb368b00ddd35841a1b6fed9807e84dccfc96bf95b82adfaa",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00105.json",
+          "target_sha256": "81f2a856e08c089e1be73fc467523850e9f9900049d66ceabd662ec322937e6b",
+          "tc": 0.9568235916424226,
+          "target_pixels": 15124,
+          "covered_target_pixels": 14471,
+          "selection_pixels": 15953
+        },
+        {
+          "view": "frame_00152",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/green_apple/masks/frame_00152.jpg",
+          "projected_sha256": "b1685119a02f403d752f57d3eb1d70f2f936d1e940062c1488fc56055a51ee2e",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00152.json",
+          "target_sha256": "054d6ebd43f0fade9933c8cb309f4beb33ba3953b4cf136df306d26a42c549fb",
+          "tc": 0.9042536972099405,
+          "target_pixels": 6559,
+          "covered_target_pixels": 5931,
+          "selection_pixels": 6490
+        },
+        {
+          "view": "frame_00195",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/green_apple/masks/frame_00195.jpg",
+          "projected_sha256": "99865406be1f83e60c7cebe3a724b8d1d97c794a1494c8db3f044aca430886a2",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00195.json",
+          "target_sha256": "7e5fa1b81394c783fcb53382b2a6af664d8899ae18ad876fcdaafe1a671a3beb",
+          "tc": 0.9435290991230402,
+          "target_pixels": 7526,
+          "covered_target_pixels": 7101,
+          "selection_pixels": 8015
+        }
+      ]
+    },
+    {
+      "scene": "figurines",
+      "query": "old camera",
+      "asset": "logs_old2/lerf/figurines/extraction/baseline/old_camera",
+      "metadata": {
+        "prompt": "old camera",
+        "threshold_spec": "0.1",
+        "threshold_value": 0.1,
+        "num_gaussians": 600000,
+        "num_target_gaussians": 12220,
+        "num_background_gaussians": 587780,
+        "target_fraction": 0.02036666666666667,
+        "dara": {
+          "mode": "baseline",
+          "ray_threshold": 0.3,
+          "core_coverage": 0.4,
+          "experiment_name": "baseline"
+        },
+        "diffusion": {
+          "num_neighbors": 32,
+          "num_iterations": 200,
+          "feature_bandwidth": 5.0,
+          "reg_bandwidth": 1.0
+        },
+        "source_gaussians": "logs/lerf/figurines/dinov2/gaussians.ply",
+        "scene_dir": "/remote-home/yxy/DARA/dataset/lerf_ovs/figurines",
+        "original_gs_source": "/remote-home/yxy/DARA/dataset/lerf_ovs/figurines/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "target_slug": "old_camera"
+      },
+      "tc_mean": 0.5910291513234883,
+      "rows": [
+        {
+          "view": "frame_00041",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/old_camera/masks/frame_00041.jpg",
+          "projected_sha256": "ce4d4184491965c40ba5203a5d542da81333d5bd7b95b2c5dce579773e33783a",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00041.json",
+          "target_sha256": "0511a663bee01558620ff15da6dc66d9e13e0139762407de709861d6cb51853a",
+          "tc": 0.4254304421631234,
+          "target_pixels": 12371,
+          "covered_target_pixels": 5263,
+          "selection_pixels": 10999
+        },
+        {
+          "view": "frame_00105",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/old_camera/masks/frame_00105.jpg",
+          "projected_sha256": "998d0cf00b57b376ccc0df40f9917a69feba52a707cb42d31b19e5b2d062e3fb",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00105.json",
+          "target_sha256": "81f2a856e08c089e1be73fc467523850e9f9900049d66ceabd662ec322937e6b",
+          "tc": 0.7561120941822252,
+          "target_pixels": 55382,
+          "covered_target_pixels": 41875,
+          "selection_pixels": 85916
+        },
+        {
+          "view": "frame_00195",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/old_camera/masks/frame_00195.jpg",
+          "projected_sha256": "be681c010459f74af5cdbe12cd73d79a54e5e28e125f0dbab879973e16bfa6a8",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00195.json",
+          "target_sha256": "7e5fa1b81394c783fcb53382b2a6af664d8899ae18ad876fcdaafe1a671a3beb",
+          "tc": 0.5915449176251165,
+          "target_pixels": 19302,
+          "covered_target_pixels": 11418,
+          "selection_pixels": 32489
+        }
+      ]
+    },
+    {
+      "scene": "figurines",
+      "query": "porcelain hand",
+      "asset": "logs_old2/lerf/figurines/extraction/baseline/porcelain_hand",
+      "metadata": {
+        "prompt": "porcelain hand",
+        "threshold_spec": "0.6",
+        "threshold_value": 0.6,
+        "num_gaussians": 600000,
+        "num_target_gaussians": 1157,
+        "num_background_gaussians": 598843,
+        "target_fraction": 0.0019283333333333333,
+        "dara": {
+          "mode": "baseline",
+          "ray_threshold": 0.3,
+          "core_coverage": 0.4,
+          "experiment_name": "baseline"
+        },
+        "diffusion": {
+          "num_neighbors": 32,
+          "num_iterations": 200,
+          "feature_bandwidth": 5.0,
+          "reg_bandwidth": 1.0
+        },
+        "source_gaussians": "logs/lerf/figurines/dinov2/gaussians.ply",
+        "scene_dir": "/remote-home/yxy/DARA/dataset/lerf_ovs/figurines",
+        "original_gs_source": "/remote-home/yxy/DARA/dataset/lerf_ovs/figurines/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "target_slug": "porcelain_hand"
+      },
+      "tc_mean": 0.8796558818445367,
+      "rows": [
+        {
+          "view": "frame_00041",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/porcelain_hand/masks/frame_00041.jpg",
+          "projected_sha256": "dffce05d78d79d930f5772a863b09fc422b2335a9e31597df391588b0b6306fe",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00041.json",
+          "target_sha256": "0511a663bee01558620ff15da6dc66d9e13e0139762407de709861d6cb51853a",
+          "tc": 0.9199893673577884,
+          "target_pixels": 3762,
+          "covered_target_pixels": 3461,
+          "selection_pixels": 4449
+        },
+        {
+          "view": "frame_00152",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/porcelain_hand/masks/frame_00152.jpg",
+          "projected_sha256": "a538035c170e065222bd58f1b9871dd5ebb8e34a95a885214663568a7f1f115b",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00152.json",
+          "target_sha256": "054d6ebd43f0fade9933c8cb309f4beb33ba3953b4cf136df306d26a42c549fb",
+          "tc": 0.7875555555555556,
+          "target_pixels": 5625,
+          "covered_target_pixels": 4430,
+          "selection_pixels": 4665
+        },
+        {
+          "view": "frame_00195",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/porcelain_hand/masks/frame_00195.jpg",
+          "projected_sha256": "c6d3eaa946b0fcacc92f4cee49fd13ed4420fa55c9b577fafd45eaeca5d34fb9",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00195.json",
+          "target_sha256": "7e5fa1b81394c783fcb53382b2a6af664d8899ae18ad876fcdaafe1a671a3beb",
+          "tc": 0.9314227226202662,
+          "target_pixels": 1954,
+          "covered_target_pixels": 1820,
+          "selection_pixels": 2513
+        }
+      ]
+    },
+    {
+      "scene": "figurines",
+      "query": "red toy chair",
+      "asset": "logs_old2/lerf/figurines/extraction/baseline/red_toy_chair",
+      "metadata": {
+        "prompt": "red toy chair",
+        "threshold_spec": "0.22",
+        "threshold_value": 0.22,
+        "num_gaussians": 600000,
+        "num_target_gaussians": 5642,
+        "num_background_gaussians": 594358,
+        "target_fraction": 0.009403333333333333,
+        "dara": {
+          "mode": "baseline",
+          "ray_threshold": 0.3,
+          "core_coverage": 0.4,
+          "experiment_name": "baseline"
+        },
+        "diffusion": {
+          "num_neighbors": 32,
+          "num_iterations": 200,
+          "feature_bandwidth": 5.0,
+          "reg_bandwidth": 1.0
+        },
+        "source_gaussians": "logs/lerf/figurines/dinov2/gaussians.ply",
+        "scene_dir": "/remote-home/yxy/DARA/dataset/lerf_ovs/figurines",
+        "original_gs_source": "/remote-home/yxy/DARA/dataset/lerf_ovs/figurines/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "target_slug": "red_toy_chair"
+      },
+      "tc_mean": 0.9341466350977166,
+      "rows": [
+        {
+          "view": "frame_00041",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/red_toy_chair/masks/frame_00041.jpg",
+          "projected_sha256": "fbfe584b98148106b5e494771d7bf867f5ce4102a4d2f3c3c8133078f40abf30",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00041.json",
+          "target_sha256": "0511a663bee01558620ff15da6dc66d9e13e0139762407de709861d6cb51853a",
+          "tc": 0.9341466350977166,
+          "target_pixels": 24919,
+          "covered_target_pixels": 23278,
+          "selection_pixels": 27970
+        }
+      ]
+    },
+    {
+      "scene": "figurines",
+      "query": "rubber duck with buoy",
+      "asset": "logs_old2/lerf/figurines/extraction/baseline/rubber_duck_with_buoy",
+      "metadata": {
+        "prompt": "rubber duck with buoy",
+        "threshold_spec": "0.27",
+        "threshold_value": 0.27,
+        "num_gaussians": 600000,
+        "num_target_gaussians": 2798,
+        "num_background_gaussians": 597202,
+        "target_fraction": 0.0046633333333333336,
+        "dara": {
+          "mode": "baseline",
+          "ray_threshold": 0.3,
+          "core_coverage": 0.4,
+          "experiment_name": "baseline"
+        },
+        "diffusion": {
+          "num_neighbors": 32,
+          "num_iterations": 200,
+          "feature_bandwidth": 5.0,
+          "reg_bandwidth": 1.0
+        },
+        "source_gaussians": "logs/lerf/figurines/dinov2/gaussians.ply",
+        "scene_dir": "/remote-home/yxy/DARA/dataset/lerf_ovs/figurines",
+        "original_gs_source": "/remote-home/yxy/DARA/dataset/lerf_ovs/figurines/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "target_slug": "rubber_duck_with_buoy"
+      },
+      "tc_mean": 0.897434235866794,
+      "rows": [
+        {
+          "view": "frame_00041",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/rubber_duck_with_buoy/masks/frame_00041.jpg",
+          "projected_sha256": "50d96960ada99436888ba0ffcc59c8307461c7f48922ff4319a5f015a90361b9",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00041.json",
+          "target_sha256": "0511a663bee01558620ff15da6dc66d9e13e0139762407de709861d6cb51853a",
+          "tc": 0.8998937865108869,
+          "target_pixels": 7532,
+          "covered_target_pixels": 6778,
+          "selection_pixels": 6932
+        },
+        {
+          "view": "frame_00105",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/rubber_duck_with_buoy/masks/frame_00105.jpg",
+          "projected_sha256": "df40ce300646d91ab5600e978e66a712edf392aad6bdc519d4da13503e507191",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00105.json",
+          "target_sha256": "81f2a856e08c089e1be73fc467523850e9f9900049d66ceabd662ec322937e6b",
+          "tc": 0.929283771532185,
+          "target_pixels": 4412,
+          "covered_target_pixels": 4100,
+          "selection_pixels": 4124
+        },
+        {
+          "view": "frame_00195",
+          "projected_mask": "logs_old2/lerf/figurines/extraction/baseline/rubber_duck_with_buoy/masks/frame_00195.jpg",
+          "projected_sha256": "e8439f7cd72d627785dd66fed6bf72b2b34ab29217b78776a067c2244cdff788",
+          "target_labelme": "dataset/lerf_ovs/label/figurines/frame_00195.json",
+          "target_sha256": "7e5fa1b81394c783fcb53382b2a6af664d8899ae18ad876fcdaafe1a671a3beb",
+          "tc": 0.8631251495573103,
+          "target_pixels": 4179,
+          "covered_target_pixels": 3607,
+          "selection_pixels": 3739
+        }
+      ]
+    },
+    {
+      "scene": "teatime",
+      "query": "sheep",
+      "asset": "logs_old2/lerf/teatime/extraction/baseline/sheep",
+      "metadata": {
+        "prompt": "sheep",
+        "threshold_spec": "0.001",
+        "threshold_value": 0.001,
+        "num_gaussians": 600000,
+        "num_target_gaussians": 39845,
+        "num_background_gaussians": 560155,
+        "target_fraction": 0.06640833333333333,
+        "dara": {
+          "mode": "baseline",
+          "ray_threshold": 0.3,
+          "core_coverage": 0.4,
+          "experiment_name": "baseline"
+        },
+        "diffusion": {
+          "num_neighbors": 32,
+          "num_iterations": 200,
+          "feature_bandwidth": 5.0,
+          "reg_bandwidth": 1.0
+        },
+        "source_gaussians": "logs/lerf/teatime/dinov2/gaussians.ply",
+        "scene_dir": "/remote-home/yxy/DARA/dataset/lerf_ovs/teatime",
+        "original_gs_source": "/remote-home/yxy/DARA/dataset/lerf_ovs/teatime/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "target_slug": "sheep"
+      },
+      "tc_mean": 0.9808604843652595,
+      "rows": [
+        {
+          "view": "frame_00002",
+          "projected_mask": "logs_old2/lerf/teatime/extraction/baseline/sheep/masks/frame_00002.jpg",
+          "projected_sha256": "c225a6feda36e7d6b2060ba99f9db0e032667acce5ab195a00766996a5ca4afc",
+          "target_labelme": "dataset/lerf_ovs/label/teatime/frame_00002.json",
+          "target_sha256": "560c32aae11937f5bd52d8416314c8383e8dddc7f859b05a45db8d3a1820d21b",
+          "tc": 0.9645917159763313,
+          "target_pixels": 63375,
+          "covered_target_pixels": 61131,
+          "selection_pixels": 65056
+        },
+        {
+          "view": "frame_00025",
+          "projected_mask": "logs_old2/lerf/teatime/extraction/baseline/sheep/masks/frame_00025.jpg",
+          "projected_sha256": "a10812efb982d220304ba8b8f8c9399f58d35e607a552b7ddeeb87a56092c871",
+          "target_labelme": "dataset/lerf_ovs/label/teatime/frame_00025.json",
+          "target_sha256": "e9e57e2e21699e06dd842019dd4509b7a4da7b927f2ca431c6bfbbff9ffa8831",
+          "tc": 0.9998788025693855,
+          "target_pixels": 90761,
+          "covered_target_pixels": 90750,
+          "selection_pixels": 92973
+        },
+        {
+          "view": "frame_00107",
+          "projected_mask": "logs_old2/lerf/teatime/extraction/baseline/sheep/masks/frame_00107.jpg",
+          "projected_sha256": "6da3663b936ded67fc1ce90f0a3f9a6cfabaef5208148b0015c2a33126af2efb",
+          "target_labelme": "dataset/lerf_ovs/label/teatime/frame_00107.json",
+          "target_sha256": "da9049baf22b223f23716493203ca217623ba63d463a37fbe97fb8aff64ae3ac",
+          "tc": 0.9805789081621794,
+          "target_pixels": 37588,
+          "covered_target_pixels": 36858,
+          "selection_pixels": 41856
+        },
+        {
+          "view": "frame_00129",
+          "projected_mask": "logs_old2/lerf/teatime/extraction/baseline/sheep/masks/frame_00129.jpg",
+          "projected_sha256": "0f565226f509ce2bb61ea9a28f1d8401110bb3f96fd16b6ad459f79a438d5543",
+          "target_labelme": "dataset/lerf_ovs/label/teatime/frame_00129.json",
+          "target_sha256": "01c499cbfb47a0ed0659700740efef703d3599024e447d0bd1e42ce73e75d8b1",
+          "tc": 0.9783925107531416,
+          "target_pixels": 118570,
+          "covered_target_pixels": 116008,
+          "selection_pixels": 125899
+        }
+      ]
+    },
+    {
+      "scene": "waldo_kitchen",
+      "query": "pot",
+      "asset": "logs_old2/lerf/waldo_kitchen/extraction/baseline/pot",
+      "metadata": {
+        "prompt": "pot",
+        "threshold_spec": "otsu",
+        "threshold_value": 0.224609375,
+        "num_gaussians": 600000,
+        "num_target_gaussians": 18408,
+        "num_background_gaussians": 581592,
+        "target_fraction": 0.03068,
+        "dara": {
+          "mode": "baseline",
+          "ray_threshold": 0.3,
+          "core_coverage": 0.4,
+          "experiment_name": "baseline"
+        },
+        "diffusion": {
+          "num_neighbors": 32,
+          "num_iterations": 200,
+          "feature_bandwidth": 5.0,
+          "reg_bandwidth": 1.0
+        },
+        "source_gaussians": "logs/lerf/waldo_kitchen/dinov2/gaussians.ply",
+        "scene_dir": "/remote-home/yxy/DARA/dataset/lerf_ovs/waldo_kitchen",
+        "original_gs_source": "/remote-home/yxy/DARA/dataset/lerf_ovs/waldo_kitchen/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "target_slug": "pot"
+      },
+      "tc_mean": 0.7103356118620547,
+      "rows": [
+        {
+          "view": "frame_00066",
+          "projected_mask": "logs_old2/lerf/waldo_kitchen/extraction/baseline/pot/masks/frame_00066.jpg",
+          "projected_sha256": "349e918d76ba820d8c90d1bf6a79225e70ff319aaf395cc8364dc6de344ba0f4",
+          "target_labelme": "dataset/lerf_ovs/label/waldo_kitchen/frame_00066.json",
+          "target_sha256": "434054f1213f0ad85b35954e366f22baa1497c4d8d9d1d450b2abf98b5da2a08",
+          "tc": 0.7103356118620547,
+          "target_pixels": 19457,
+          "covered_target_pixels": 13821,
+          "selection_pixels": 15488
+        }
+      ]
+    },
+    {
+      "scene": "waldo_kitchen",
+      "query": "toaster",
+      "asset": "logs_old2/lerf/waldo_kitchen/extraction/baseline/toaster",
+      "metadata": {
+        "prompt": "toaster",
+        "threshold_spec": "otsu",
+        "threshold_value": 0.263671875,
+        "num_gaussians": 600000,
+        "num_target_gaussians": 10463,
+        "num_background_gaussians": 589537,
+        "target_fraction": 0.017438333333333333,
+        "dara": {
+          "mode": "baseline",
+          "ray_threshold": 0.3,
+          "core_coverage": 0.4,
+          "experiment_name": "baseline"
+        },
+        "diffusion": {
+          "num_neighbors": 32,
+          "num_iterations": 200,
+          "feature_bandwidth": 5.0,
+          "reg_bandwidth": 1.0
+        },
+        "source_gaussians": "logs/lerf/waldo_kitchen/dinov2/gaussians.ply",
+        "scene_dir": "/remote-home/yxy/DARA/dataset/lerf_ovs/waldo_kitchen",
+        "original_gs_source": "/remote-home/yxy/DARA/dataset/lerf_ovs/waldo_kitchen/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "target_slug": "toaster"
+      },
+      "tc_mean": 0.7836454703832753,
+      "rows": [
+        {
+          "view": "frame_00053",
+          "projected_mask": "logs_old2/lerf/waldo_kitchen/extraction/baseline/toaster/masks/frame_00053.jpg",
+          "projected_sha256": "21f34ec5d33e8eff572e1ca1c15b75237c0436fa4a2cc4fdda2ab2e9df74b379",
+          "target_labelme": "dataset/lerf_ovs/label/waldo_kitchen/frame_00053.json",
+          "target_sha256": "b25703d0d3ce98a65159cc61413f67b35cc82ce002fe9629238fe914a56074c7",
+          "tc": 0.7836454703832753,
+          "target_pixels": 9184,
+          "covered_target_pixels": 7197,
+          "selection_pixels": 19950
+        }
+      ]
+    }
+  ],
+  "issues": []
+}

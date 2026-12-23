@@ -63,6 +63,9 @@ class DinoVisionTransformer(nn.Module):
         block_fn=Block,
         ffn_layer="mlp",
         block_chunks=1,
+        num_register_tokens=0,
+        interpolate_antialias=False,
+        interpolate_offset=0.1,
     ):
         """
         Args:
@@ -91,6 +94,9 @@ class DinoVisionTransformer(nn.Module):
 
         self.num_features = self.embed_dim = embed_dim  # num_features for consistency with other models
         self.num_tokens = 1
+        self.num_register_tokens = num_register_tokens
+        self.interpolate_antialias = interpolate_antialias
+        self.interpolate_offset = interpolate_offset
         self.n_blocks = depth
         self.num_heads = num_heads
         self.patch_size = patch_size
@@ -100,6 +106,8 @@ class DinoVisionTransformer(nn.Module):
 
         self.cls_token = nn.Parameter(torch.zeros(1, 1, embed_dim))
         self.pos_embed = nn.Parameter(torch.zeros(1, num_patches + self.num_tokens, embed_dim))
+        self.register_tokens = (nn.Parameter(torch.zeros(1, num_register_tokens, embed_dim))
+                                if num_register_tokens else None)
 
         if drop_path_uniform is True:
             dpr = [drop_path_rate] * depth
@@ -160,6 +168,8 @@ class DinoVisionTransformer(nn.Module):
     def init_weights(self):
         trunc_normal_(self.pos_embed, std=0.02)
         nn.init.normal_(self.cls_token, std=1e-6)
+        if self.register_tokens is not None:
+            nn.init.normal_(self.register_tokens, std=1e-6)
         named_apply(init_weights_vit_timm, self)
 
     def interpolate_pos_encoding(self, x, w, h):
@@ -174,14 +184,13 @@ class DinoVisionTransformer(nn.Module):
         dim = x.shape[-1]
         w0 = w // self.patch_size
         h0 = h // self.patch_size
-        # we add a small number to avoid floating point error in the interpolation
-        # see discussion at https://github.com/facebookresearch/dino/issues/8
-        w0, h0 = w0 + 0.1, h0 + 0.1
-
+        side = math.isqrt(N)
+        offset = self.interpolate_offset
+        resize_args = (dict(scale_factor=((w0 + offset) / side, (h0 + offset) / side))
+                       if offset else dict(size=(w0, h0)))
         patch_pos_embed = nn.functional.interpolate(
-            patch_pos_embed.reshape(1, int(math.sqrt(N)), int(math.sqrt(N)), dim).permute(0, 3, 1, 2),
-            scale_factor=(w0 / math.sqrt(N), h0 / math.sqrt(N)),
-            mode="bicubic",
+            patch_pos_embed.reshape(1, side, side, dim).permute(0, 3, 1, 2),
+            mode="bicubic", antialias=self.interpolate_antialias, **resize_args,
         )
 
         assert int(w0) == patch_pos_embed.shape[-2] and int(h0) == patch_pos_embed.shape[-1]
@@ -196,7 +205,8 @@ class DinoVisionTransformer(nn.Module):
 
         x = torch.cat((self.cls_token.expand(x.shape[0], -1, -1), x), dim=1)
         x = x + self.interpolate_pos_encoding(x, w, h)
-
+        if self.register_tokens is not None:
+            x = torch.cat((x[:, :1], self.register_tokens.expand(B, -1, -1), x[:, 1:]), dim=1)
         return x
 
     def forward_features_list(self, x_list, masks_list):
@@ -211,7 +221,8 @@ class DinoVisionTransformer(nn.Module):
             output.append(
                 {
                     "x_norm_clstoken": x_norm[:, 0],
-                    "x_norm_patchtokens": x_norm[:, 1:],
+                    "x_norm_regtokens": x_norm[:, 1:1 + self.num_register_tokens],
+                    "x_norm_patchtokens": x_norm[:, 1 + self.num_register_tokens:],
                     "x_prenorm": x,
                     "masks": masks,
                 }
@@ -230,7 +241,8 @@ class DinoVisionTransformer(nn.Module):
         x_norm = self.norm(x)
         return {
             "x_norm_clstoken": x_norm[:, 0],
-            "x_norm_patchtokens": x_norm[:, 1:],
+            "x_norm_regtokens": x_norm[:, 1:1 + self.num_register_tokens],
+            "x_norm_patchtokens": x_norm[:, 1 + self.num_register_tokens:],
             "x_prenorm": x,
             "masks": masks,
         }
@@ -276,7 +288,7 @@ class DinoVisionTransformer(nn.Module):
         if norm:
             outputs = [self.norm(out) for out in outputs]
         class_tokens = [out[:, 0] for out in outputs]
-        outputs = [out[:, 1:] for out in outputs]
+        outputs = [out[:, 1 + self.num_register_tokens:] for out in outputs]
         if reshape:
             B, _, w, h = x.shape
             outputs = [

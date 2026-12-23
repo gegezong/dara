@@ -24,7 +24,10 @@ def build_model(args, only_teacher=False, img_size=224):
             qkv_bias=args.qkv_bias,
             proj_bias=args.proj_bias,
             ffn_bias=args.ffn_bias,
-            drop_path_rate=args.get('teacher_drop_path_rate', 0)
+            drop_path_rate=args.get('teacher_drop_path_rate', 0),
+            num_register_tokens=args.get('num_register_tokens', 0),
+            interpolate_antialias=args.get('interpolate_antialias', False),
+            interpolate_offset=args.get('interpolate_offset', 0.1),
         )
         teacher = vits.__dict__[args.arch](**vit_kwargs)
         if only_teacher:

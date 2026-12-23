@@ -11,9 +11,12 @@ STD = [0.229, 0.224, 0.225]
 
 
 def image_from_path(image_folder, cam_name, resize_down=1600, normalize=False):
-    ext = os.path.splitext(os.listdir(image_folder)[0])[1]
-    image_path = os.path.join(image_folder, cam_name + ext)
-    image = Image.open(image_path)
+    paths = [os.path.join(image_folder, cam_name + ext)
+             for ext in (".jpg", ".png", ".jpeg", ".JPG", ".PNG", ".JPEG")]
+    matches = [path for path in paths if os.path.isfile(path)]
+    if len(matches) != 1:
+        raise ValueError(f"Expected one RGB image for camera {cam_name} in {image_folder}")
+    image = Image.open(matches[0]).convert("RGB")
     orig_w, orig_h = image.size
     orig = max(orig_w, orig_h)
     if resize_down and orig > resize_down:

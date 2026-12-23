@@ -1,0 +1,387 @@
+{
+  "samples": [
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "chopsticks",
+      "repeat": 0,
+      "intersection": 0,
+      "union": 309749,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "chopsticks",
+      "repeat": 1,
+      "intersection": 0,
+      "union": 287229,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "chopsticks",
+      "repeat": 2,
+      "intersection": 0,
+      "union": 287650,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "egg",
+      "repeat": 0,
+      "intersection": 0,
+      "union": 356908,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "egg",
+      "repeat": 1,
+      "intersection": 9,
+      "union": 296684,
+      "iou": 3.033530625176956e-05
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "egg",
+      "repeat": 2,
+      "intersection": 55,
+      "union": 288206,
+      "iou": 0.00019083572167130454
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "nori",
+      "repeat": 0,
+      "intersection": 0,
+      "union": 297413,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "nori",
+      "repeat": 1,
+      "intersection": 0,
+      "union": 299132,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "nori",
+      "repeat": 2,
+      "intersection": 0,
+      "union": 293308,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "bowl",
+      "repeat": 0,
+      "intersection": 27187,
+      "union": 333806,
+      "iou": 0.08144551026644219
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "bowl",
+      "repeat": 1,
+      "intersection": 0,
+      "union": 333373,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "bowl",
+      "repeat": 2,
+      "intersection": 2703,
+      "union": 333131,
+      "iou": 0.008113925152567609
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "napkin",
+      "repeat": 0,
+      "intersection": 2,
+      "union": 291357,
+      "iou": 6.864430921515529e-06
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "napkin",
+      "repeat": 1,
+      "intersection": 1,
+      "union": 286037,
+      "iou": 3.4960512101581264e-06
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "napkin",
+      "repeat": 2,
+      "intersection": 0,
+      "union": 286358,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "sake cup",
+      "repeat": 0,
+      "intersection": 0,
+      "union": 390331,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "sake cup",
+      "repeat": 1,
+      "intersection": 0,
+      "union": 293325,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "sake cup",
+      "repeat": 2,
+      "intersection": 0,
+      "union": 297693,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "wavy noodles",
+      "repeat": 0,
+      "intersection": 0,
+      "union": 284760,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "wavy noodles",
+      "repeat": 1,
+      "intersection": 0,
+      "union": 284977,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "wavy noodles",
+      "repeat": 2,
+      "intersection": 0,
+      "union": 285581,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "kamaboko",
+      "repeat": 0,
+      "intersection": 0,
+      "union": 286181,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "kamaboko",
+      "repeat": 1,
+      "intersection": 0,
+      "union": 284733,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "kamaboko",
+      "repeat": 2,
+      "intersection": 0,
+      "union": 283052,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "plate",
+      "repeat": 0,
+      "intersection": 98,
+      "union": 329505,
+      "iou": 0.00029741582070074807
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "plate",
+      "repeat": 1,
+      "intersection": 177,
+      "union": 329218,
+      "iou": 0.0005376376747322442
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "plate",
+      "repeat": 2,
+      "intersection": 6186,
+      "union": 340623,
+      "iou": 0.018160840577412563
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "onion segments",
+      "repeat": 0,
+      "intersection": 0,
+      "union": 282803,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "onion segments",
+      "repeat": 1,
+      "intersection": 0,
+      "union": 283713,
+      "iou": 0.0
+    },
+    {
+      "scene": "ramen",
+      "view": "frame_00006",
+      "query": "onion segments",
+      "repeat": 2,
+      "intersection": 983,
+      "union": 327804,
+      "iou": 0.002998743151395346
+    }
+  ],
+  "views": [
+    "frame_00006"
+  ],
+  "prompts": [
+    "bowl",
+    "chopsticks",
+    "egg",
+    "kamaboko",
+    "napkin",
+    "nori",
+    "onion segments",
+    "plate",
+    "sake cup",
+    "wavy noodles"
+  ],
+  "selection_method": null,
+  "sam_enabled": true,
+  "rgb_bitwise_unchanged": true,
+  "gamma": 10.0,
+  "annotation_files": {
+    "frame_00128.json": "34abc343bc7ded19324117487bd2b28fcec1f7845d56e6176152ce70653ab264",
+    "frame_00060.json": "1f4a4c2d5fc2768397301c5aa4fd975fe8125f44538e45a07b0f847ea225c854",
+    "frame_00081.json": "c89454c750fa7ce57e5421e54f80d0fd396e3a0d836cf836165ee9fa20d8d1b9",
+    "frame_00024.json": "235ba8e4235d41e98e7ec75077999602ecec8afcd5318e2af345b50ad490a074",
+    "frame_00119.json": "fba1938cac04d46711cf40b42bf8db556ebd92cf5a4333d53035aea9a45e92c7",
+    "frame_00006.json": "014168dc3df90385473efa1cc773d4978ec5e68834d618a85764770cb9e50c6c",
+    "frame_00065.json": "6ef6ecc8e202ca641605a68981413bd6365e1598c9e6801224578b7459b52f76"
+  },
+  "gt_protocol": "LERF-OVS LabelMe polygons",
+  "sam_checkpoint_sha256": "a7bf3b02f3ebf1267aba913ff637d9a2d5c33d3173bb679e46d9f338c26f262e",
+  "miou": 0.3726186805110181,
+  "acc_at_025": 0.0,
+  "task": "2d",
+  "case": null,
+  "dataset": "lerf",
+  "scene": "ramen",
+  "smoke": true,
+  "feature_identity": "81e874922ceb087cf5e8b84c0996ee6f3133f5ecd547beabf5ab1ec41ebcce3a",
+  "config": {
+    "models": {
+      "dino": "dinov2_vitg14_reg",
+      "dino_ckpt": "checkpoints/dinov2_vitg14_reg4_pretrain.pth",
+      "dino_cfg": "dinov2/configs/vitg14_reg_pretrain.yaml",
+      "dino_pca_components": 40,
+      "clip": "ViT-B-16",
+      "clip_ckpt": "checkpoints/CLIP-ViT-B-16/open_clip_model.safetensors",
+      "clip_batch_size": 16,
+      "sam": "vit_h",
+      "sam_ckpt": "checkpoints/sam_vit_h_4b8939.pth"
+    },
+    "dara_gate": {
+      "enable_ray_gate": true,
+      "enable_projection_gate": true,
+      "tau_r": 0.2,
+      "tau_a": 0.01,
+      "kappa": 0.8
+    },
+    "support_filter": {
+      "gaussian_count_threshold": 400000,
+      "discard_ratio": 0.5
+    },
+    "graph": {
+      "knn_k": 32,
+      "sigma_d": 0.5
+    },
+    "feature_propagation": {
+      "enabled": true,
+      "alpha": 0.2,
+      "iterations": 2
+    },
+    "qsg_cut": {
+      "lambda": 4.0,
+      "query_modulation": true,
+      "reference_texts": [
+        "object",
+        "things",
+        "stuff",
+        "texture"
+      ]
+    },
+    "evaluation": {
+      "lerf_annotations": "dataset/lerf_ovs/label",
+      "localization_smooth": 5,
+      "mask_cutoff": 0,
+      "mask_threshold_method": "otsu",
+      "silhouette_threshold": 0.7,
+      "sam_repetitions": 3,
+      "scannet_clip_source": "opengaussian",
+      "scannet_text_features": "assets/text_features.json"
+    }
+  },
+  "source_sha256": "b44c6d4b62134352d9e7077f8eea7fe999b9ed77ed8f78be2f3fdbccc8d5c95d",
+  "original_gaussians": 24000,
+  "semantic_gaussians": 24000,
+  "profile": {
+    "seconds": 52.165371565992245,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "peak_allocated_bytes": 471771136,
+    "peak_reserved_bytes": 499122176
+  },
+  "runtime_sources": {
+    "git_head": "ef39d160353ac549bfe1ce71c417da1db204d7b1",
+    "sha256": {
+      "script/dara_paper.py": "34555ac09b81afe902a9aeb68a0bc20b584901d49d44b77a50cb14eef613e679",
+      "diffusion/dara_cut.py": "1bca4738147e1bc5f917bad5df7d5d02066cd108f87e0112eea537d5c23e7494",
+      "utils/dara_scannet.py": "6f8d129d21d8ea6d714f194543d6cf5793d63b39cbcbf5735b26a34b79a8bde6",
+      "utils/sam.py": "ac6b7a572f63d88eb9a6a11925f75dc834bf802e9d1088d817c22a5fe67f977c",
+      "clip_utils/lerf.py": "ff41d1ce66c6689a780736def12e5430f6dca2cd49130033e85c5111617e5560",
+      "clip_utils/openclip_encoder.py": "2bbd168463abdf2aacfca8ca09a1c5060bf224513eb2ee7a656444691c2d638d"
+    }
+  },
+  "validation_geometry": "Deterministic subset of the existing ramen PLY, 24000 of 583990 rows",
+  "validation_sam_device": "CPU with the same ViT-H checkpoint and production prompting/scoring code"
+}

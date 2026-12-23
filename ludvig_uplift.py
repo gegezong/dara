@@ -215,6 +215,7 @@ class LUDVIGUplift(LUDVIGBase):
             ray_absolute=self.dara_config.get('ray_absolute', 0.0),
             return_audit=self.implementation == 'strict_v1',
             support_drop_fraction=self.dara_config.get('support_drop_fraction', .5),
+            gaussian_count_threshold=self.dara_config.get('gaussian_count_threshold'),
         )
         features, self.semantic_indices = result[:2]
         if self.implementation == 'strict_v1':

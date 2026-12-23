@@ -13,7 +13,7 @@ STAT_NAMES = ('associations', 'ray_pass', 'core_pass', 'dual_pass',
 def strict_config(values, args=None):
     cfg = dict(implementation='strict_v1', ray_gate=True, core_gate=True,
                ray_threshold=0.30, ray_absolute=None, core_coverage=0.40,
-               support_drop_fraction=0.50)
+               support_drop_fraction=0.50, gaussian_count_threshold=None)
     cfg.update({k: v for k, v in values.items() if k in cfg})
     if args is not None:
         for key in ('ray_threshold', 'ray_absolute', 'core_coverage', 'support_drop_fraction'):
@@ -38,23 +38,30 @@ def strict_config(values, args=None):
         raise ValueError('core_coverage must be finite in (0,1]')
     if not math.isfinite(cfg['support_drop_fraction']) or not 0 <= cfg['support_drop_fraction'] <= 1:
         raise ValueError('support_drop_fraction must be in [0,1]')
+    threshold = cfg['gaussian_count_threshold']
+    if threshold is not None and (type(threshold) is not int or threshold < 0):
+        raise ValueError('gaussian_count_threshold must be a nonnegative integer')
     if cfg['ray_gate'] and cfg['core_gate'] and cfg['ray_absolute'] >= 1-cfg['core_coverage']:
         warnings.warn('Core Gate is mathematically redundant: tau_a >= 1-kappa', RuntimeWarning)
     requested_mode = (getattr(args, 'dara_mode', None) if args else None) or values.get('mode')
     cfg['mode'] = requested_mode or ('dual' if cfg['ray_gate'] and cfg['core_gate'] else
                                   'ray' if cfg['ray_gate'] else 'core' if cfg['core_gate'] else 'baseline')
+    if threshold is None:
+        cfg.pop('gaussian_count_threshold')
     identity = json.dumps(cfg, sort_keys=True).encode()
     cfg['experiment_name'] = 'strict_v1_' + hashlib.sha256(identity).hexdigest()[:12]
     return cfg
 
 
-def select_support(support, drop_fraction=0.5):
+def select_support(support, drop_fraction=0.5, count_threshold=None):
     """Drop floor(N*fraction), retain ties by original ID, return original order."""
     if not math.isfinite(drop_fraction) or not 0 <= drop_fraction <= 1:
         raise ValueError("drop_fraction must be in [0,1]")
     support = support.reshape(-1)
     if not torch.isfinite(support).all() or (support < 0).any():
         raise ValueError('Support must be finite and nonnegative')
+    if count_threshold is not None and len(support) <= count_threshold:
+        return torch.arange(len(support), device=support.device)
     n_drop = int(len(support) * drop_fraction)
     # Higher support first; equal support prefers the smaller original ID.
     keep = torch.argsort(support, descending=True, stable=True)[:len(support)-n_drop]
@@ -76,9 +83,11 @@ def geometry_hash(gaussian):
 
 @torch.no_grad()
 def uplifting_strict(loader, gaussian, resolution=None, ray_gate=True, core_gate=True,
-                     ray_threshold=.30, ray_absolute=None, core_coverage=.40, support_drop_fraction=.5):
+                     ray_threshold=.30, ray_absolute=None, core_coverage=.40, support_drop_fraction=.5,
+                     gaussian_count_threshold=None):
     strict_config(dict(ray_gate=ray_gate, core_gate=core_gate, ray_threshold=ray_threshold,
-                       ray_absolute=ray_absolute, core_coverage=core_coverage, support_drop_fraction=support_drop_fraction))
+                       ray_absolute=ray_absolute, core_coverage=core_coverage, support_drop_fraction=support_drop_fraction,
+                       gaussian_count_threshold=gaussian_count_threshold))
     from .dara_artifacts import local_extension_info
     local_extension_info()
     support = torch.zeros_like(gaussian._opacity, dtype=torch.float32)
@@ -113,8 +122,11 @@ def uplifting_strict(loader, gaussian, resolution=None, ray_gate=True, core_gate
         camera_digest.update(cam.world_view_transform.detach().cpu().contiguous().numpy().tobytes())
     if numerator is None:
         raise ValueError('Cannot uplift an empty camera sequence')
-    features = normalize_aggregate(numerator, support)
-    keep = select_support(support, support_drop_fraction)
+    for start in range(0, len(support), 32768):
+        block = slice(start, start + 32768)
+        numerator[block] = normalize_aggregate(numerator[block], support[block])
+    features = numerator
+    keep = select_support(support, support_drop_fraction, gaussian_count_threshold)
     counts = dict(zip(STAT_NAMES, stats.cpu().tolist()))
     audit = dict(implementation='strict_v1', support_drop_fraction=support_drop_fraction, counts=counts,
                  views=camera_names, cameras_sha256=camera_digest.hexdigest(), support=support.reshape(-1),

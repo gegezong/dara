@@ -7,6 +7,8 @@ import numpy as np
 
 class OpenCLIPNetwork:
     def __init__(self, device, checkpoint_path=None):
+        device = torch.device(device)
+        self.precision = "fp16" if device.type == "cuda" else "fp32"
         self.process = torchvision.transforms.Compose(
             [
                 torchvision.transforms.Resize((224, 224)),
@@ -26,9 +28,9 @@ class OpenCLIPNetwork:
             self.clip_model_type,
             # pretrained=self.clip_model_pretrained,
             pretrained = local_ckpt_path,
-            precision="fp16",
+            precision=self.precision,
         )
-        model.eval()
+        model.eval().requires_grad_(False)
 
         self.tokenizer = open_clip.get_tokenizer(self.clip_model_type)
         self.model = model.to(device)
@@ -60,10 +62,12 @@ class OpenCLIPNetwork:
             :, 0, :
         ]
 
+    @torch.no_grad()
     def encode_image(self, input, mask=None):
-        processed_input = self.process(input).half()
+        processed_input = self.process(input).to(dtype=next(self.model.visual.parameters()).dtype)
         return self.model.encode_image(processed_input)
 
+    @torch.no_grad()
     def encode_text(self, text_list, device):
         text = self.tokenizer(text_list).to(device)
         return self.model.encode_text(text)

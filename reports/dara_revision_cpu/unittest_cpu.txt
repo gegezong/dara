@@ -1,0 +1,49 @@
+test_distances_equal_original_across_chunk_boundary (test_dara_completion.ChunkedGraphContract.test_distances_equal_original_across_chunk_boundary) ... ok
+test_config_modes_and_ratios_reach_actual_solver (test_dara_completion.CompletionCUDAContracts.test_config_modes_and_ratios_reach_actual_solver) ... skipped 'CUDA unavailable'
+test_single_node_graph_is_finite_and_explicit (test_dara_completion.CompletionCUDAContracts.test_single_node_graph_is_finite_and_explicit) ... skipped 'CUDA unavailable'
+test_stale_and_wrong_extension_are_rejected (test_dara_completion.CompletionCUDAContracts.test_stale_and_wrong_extension_are_rejected) ... skipped 'CUDA unavailable'
+test_five_modes_and_filter_identities (test_dara_completion.CompletionContracts.test_five_modes_and_filter_identities) ... ok
+test_pixel_cache_reuses_only_pixels_and_rejects_corruption (test_dara_completion.CompletionContracts.test_pixel_cache_reuses_only_pixels_and_rejects_corruption) ... ok
+test_same_length_permuted_gt_is_rejected (test_dara_completion.CompletionContracts.test_same_length_permuted_gt_is_rejected) ... ok
+test_scannet_abstention_does_not_shrink_denominator (test_dara_completion.CompletionContracts.test_scannet_abstention_does_not_shrink_denominator) ... ok
+test_repeat_only_sam_and_average_original_metrics (test_dara_completion.SAMProtocolContract.test_repeat_only_sam_and_average_original_metrics) ... ok
+test_count_and_weight_are_distinct (test_dara_diagnostics.ConditionalCoreMetrics.test_count_and_weight_are_distinct) ... ok
+test_empty_ray_is_undefined_and_roundoff_is_retained (test_dara_diagnostics.ConditionalCoreMetrics.test_empty_ray_is_undefined_and_roundoff_is_retained) ... ok
+test_invalid_paired_comparison_rejected (test_dara_diagnostics.ConditionalCoreMetrics.test_invalid_paired_comparison_rejected) ... ok
+test_config_exact_identity_validation (test_dara_gate.CPUContract.test_config_exact_identity_validation) ... ok
+test_filter_ties_small_scene_and_zero_support (test_dara_gate.CPUContract.test_filter_ties_small_scene_and_zero_support) ... ok
+test_random_overlap_theorem (test_dara_gate.CPUContract.test_random_overlap_theorem) ... ok
+test_safe_normalization_and_channel_axis (test_dara_gate.CPUContract.test_safe_normalization_and_channel_axis) ... ok
+test_all_modes_anisotropy_rotation_full_ray_max (test_dara_gate.CUDAContract.test_all_modes_anisotropy_rotation_full_ray_max) ... skipped 'CUDA unavailable'
+test_alpha_cutoff_and_early_termination (test_dara_gate.CUDAContract.test_alpha_cutoff_and_early_termination) ... skipped 'CUDA unavailable'
+test_complete_ray_across_cuda_batches (test_dara_gate.CUDAContract.test_complete_ray_across_cuda_batches) ... skipped 'CUDA unavailable'
+test_core_no_fallback_and_redundancy (test_dara_gate.CUDAContract.test_core_no_fallback_and_redundancy) ... skipped 'CUDA unavailable'
+test_legacy_fallbacks_remain_separate (test_dara_gate.CUDAContract.test_legacy_fallbacks_remain_separate) ... skipped 'CUDA unavailable'
+test_multiple_pass_absolute_inclusive_and_occlusion (test_dara_gate.CUDAContract.test_multiple_pass_absolute_inclusive_and_occlusion) ... skipped 'CUDA unavailable'
+test_multiview_solver_and_no_geometry_mutation (test_dara_gate.CUDAContract.test_multiview_solver_and_no_geometry_mutation) ... skipped 'CUDA unavailable'
+test_off_axis_projected_covariance (test_dara_gate.CUDAContract.test_off_axis_projected_covariance) ... skipped 'CUDA unavailable'
+test_support_channel_invariant_and_legacy_bug_preserved (test_dara_gate.CUDAContract.test_support_channel_invariant_and_legacy_bug_preserved) ... skipped 'CUDA unavailable'
+test_real_rasterizer_separates_relevance_and_3d_selection (test_dara_paper.PaperCUDA.test_real_rasterizer_separates_relevance_and_3d_selection) ... skipped 'CUDA unavailable'
+test_ablations_route_to_independent_switches (test_dara_paper.PaperMath.test_ablations_route_to_independent_switches) ... ok
+test_float_cut_matches_full_energy_enumeration (test_dara_paper.PaperMath.test_float_cut_matches_full_energy_enumeration) ... ok
+test_knn_and_rbf (test_dara_paper.PaperMath.test_knn_and_rbf) ... ok
+test_propagation_is_synchronous_and_anchored (test_dara_paper.PaperMath.test_propagation_is_synchronous_and_anchored) ... /remote-home/yxy/DARA/diffusion/dara_graph.py:83: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at ../aten/src/ATen/SparseCsrTensorImpl.cpp:53.)
+  return torch.sparse_csr_tensor(
+ok
+test_registers_are_present_and_excluded_from_patch_grid (test_dara_paper.PaperMath.test_registers_are_present_and_excluded_from_patch_grid) ... ok
+test_relevance_matches_four_binary_softmaxes (test_dara_paper.PaperMath.test_relevance_matches_four_binary_softmaxes) ... ok
+test_scannet_counts_opacity_and_class_mean (test_dara_paper.PaperMath.test_scannet_counts_opacity_and_class_mean) ... ok
+test_support_threshold_boundary (test_dara_paper.PaperMath.test_support_threshold_boundary) ... ok
+test_config_to_saved_bundle_graph_and_evaluation_render (test_dara_pipeline.PipelineContract.test_config_to_saved_bundle_graph_and_evaluation_render) ... skipped 'CUDA unavailable'
+test_constant_paired_difference_and_single_scene_rejection (test_dara_revision_cpu.BootstrapCPU.test_constant_paired_difference_and_single_scene_rejection) ... ok
+test_lerf_and_scannet_outputs_and_reject_mixed_code (test_dara_revision_cpu.BootstrapCPU.test_lerf_and_scannet_outputs_and_reject_mixed_code) ... ok
+test_shared_draws_reproduce_direct_paired_resampling (test_dara_revision_cpu.BootstrapCPU.test_shared_draws_reproduce_direct_paired_resampling) ... ok
+test_all_modes_match_exhaustive_energy_and_actual_capacity_budgets (test_dara_revision_cpu.MatchedCutCPU.test_all_modes_match_exhaustive_energy_and_actual_capacity_budgets) ... ok
+test_empty_and_zero_base_graphs_reduce_to_unaries (test_dara_revision_cpu.MatchedCutCPU.test_empty_and_zero_base_graphs_reduce_to_unaries) ... ok
+test_missing_regions_and_pixel_pooling (test_dara_revision_cpu.RemovalCPU.test_missing_regions_and_pixel_pooling) ... ok
+test_real_image_io_uses_non_target_gt_complement (test_dara_revision_cpu.RemovalCPU.test_real_image_io_uses_non_target_gt_complement) ... ok
+
+----------------------------------------------------------------------
+Ran 42 tests in 13.251s
+
+OK (skipped=14)

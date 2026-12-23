@@ -1,0 +1,89 @@
+{
+  "selection_method": "threshold",
+  "query": "bowl",
+  "selected_gaussians": 19786,
+  "gamma": 10.0,
+  "task": "select",
+  "case": null,
+  "dataset": "lerf",
+  "scene": "ramen",
+  "smoke": true,
+  "feature_identity": "81e874922ceb087cf5e8b84c0996ee6f3133f5ecd547beabf5ab1ec41ebcce3a",
+  "config": {
+    "models": {
+      "dino": "dinov2_vitg14_reg",
+      "dino_ckpt": "checkpoints/dinov2_vitg14_reg4_pretrain.pth",
+      "dino_cfg": "dinov2/configs/vitg14_reg_pretrain.yaml",
+      "dino_pca_components": 40,
+      "clip": "ViT-B-16",
+      "clip_ckpt": "checkpoints/CLIP-ViT-B-16/open_clip_model.safetensors",
+      "clip_batch_size": 16,
+      "sam": "vit_h",
+      "sam_ckpt": "checkpoints/sam_vit_h_4b8939.pth"
+    },
+    "dara_gate": {
+      "enable_ray_gate": true,
+      "enable_projection_gate": true,
+      "tau_r": 0.2,
+      "tau_a": 0.01,
+      "kappa": 0.8
+    },
+    "support_filter": {
+      "gaussian_count_threshold": 400000,
+      "discard_ratio": 0.5
+    },
+    "graph": {
+      "knn_k": 32,
+      "sigma_d": 0.5
+    },
+    "feature_propagation": {
+      "enabled": true,
+      "alpha": 0.2,
+      "iterations": 2
+    },
+    "qsg_cut": {
+      "lambda": 4.0,
+      "query_modulation": true,
+      "reference_texts": [
+        "object",
+        "things",
+        "stuff",
+        "texture"
+      ]
+    },
+    "evaluation": {
+      "lerf_annotations": "dataset/lerf_ovs/label",
+      "localization_smooth": 5,
+      "mask_cutoff": 0,
+      "mask_threshold_method": "otsu",
+      "silhouette_threshold": 0.7,
+      "sam_repetitions": 3,
+      "scannet_clip_source": "opengaussian",
+      "scannet_text_features": "assets/text_features.json"
+    }
+  },
+  "source_sha256": "b44c6d4b62134352d9e7077f8eea7fe999b9ed77ed8f78be2f3fdbccc8d5c95d",
+  "original_gaussians": 24000,
+  "semantic_gaussians": 24000,
+  "profile": {
+    "seconds": 5.390078454991453,
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "peak_allocated_bytes": 463652352,
+    "peak_reserved_bytes": 473956352
+  },
+  "runtime_sources": {
+    "git_head": "ef39d160353ac549bfe1ce71c417da1db204d7b1",
+    "sha256": {
+      "script/dara_paper.py": "34555ac09b81afe902a9aeb68a0bc20b584901d49d44b77a50cb14eef613e679",
+      "diffusion/dara_cut.py": "1bca4738147e1bc5f917bad5df7d5d02066cd108f87e0112eea537d5c23e7494",
+      "utils/dara_scannet.py": "6f8d129d21d8ea6d714f194543d6cf5793d63b39cbcbf5735b26a34b79a8bde6",
+      "utils/sam.py": "ac6b7a572f63d88eb9a6a11925f75dc834bf802e9d1088d817c22a5fe67f977c",
+      "clip_utils/lerf.py": "ff41d1ce66c6689a780736def12e5430f6dca2cd49130033e85c5111617e5560",
+      "clip_utils/openclip_encoder.py": "2bbd168463abdf2aacfca8ca09a1c5060bf224513eb2ee7a656444691c2d638d"
+    }
+  },
+  "selected_original_ids": {
+    "bowl": "target_indices.npy"
+  },
+  "validation_geometry": "Deterministic subset of the existing ramen PLY, 24000 of 583990 rows"
+}

@@ -14,10 +14,11 @@ from .eval_utils import ModelWithIntermediateLayers
 
 class DINOv2(nn.Module):
 
-    def __init__(self, config_file, pretrained_weights=None):
+    def __init__(self, config_file, pretrained_weights=None, device="cuda"):
         super().__init__()
-        model, autocast_dtype = setup_and_build_model(config_file, pretrained_weights)
-        autocast_ctx = partial(torch.cuda.amp.autocast, enabled=True, dtype=torch.half)
+        model, _ = setup_and_build_model(config_file, pretrained_weights, device=device)
+        autocast_ctx = (partial(torch.autocast, device_type="cuda", dtype=torch.float16)
+                        if torch.device(device).type == "cuda" else nullcontext)
         self.feature_model = model
         self.autocast_ctx = autocast_ctx
         #self.feature_model = ModelWithIntermediateLayers(model, n_last_blocks=4, autocast_ctx=autocast_ctx)
@@ -31,6 +32,7 @@ class DINOv2(nn.Module):
             )
         return x
 
+    @torch.no_grad()
     def predict(self, x):
         c, H, W = x.shape
         Hr, Wr = (H//14)*14, (W//14)*14
@@ -38,4 +40,4 @@ class DINOv2(nn.Module):
         if H!=Hr or W!=Wr:
             x = nn.functional.interpolate(input=x, size=(Hr,Wr), mode='bilinear')
         feat = self(x)[-1][0]
-        return feat.squeeze()
+        return feat[0]

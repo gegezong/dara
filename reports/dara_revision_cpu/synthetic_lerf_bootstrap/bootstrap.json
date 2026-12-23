@@ -1,0 +1,125 @@
+{
+  "schema": "dara_paired_cluster_bootstrap_v1",
+  "kind": "synthetic",
+  "dataset": "lerf",
+  "metric": "miou",
+  "scannet_classes": null,
+  "value_unit": "percent",
+  "difference_unit": "percentage_points",
+  "cluster": "scene",
+  "aggregation": "equal_weighted_scene_mean",
+  "draws": 10000,
+  "seed": 42,
+  "reference_name": "SYNTHETIC_reference",
+  "candidate_name": "SYNTHETIC_candidate",
+  "reference_provenance": {
+    "version": {
+      "runtime": {
+        "sha256": {
+          "fixture": "synthetic"
+        }
+      },
+      "feature": null
+    },
+    "config": {
+      "models": {},
+      "evaluation": {
+        "sam_repetitions": 3
+      }
+    },
+    "task": "2d",
+    "protocol": "synthetic polygons",
+    "selection_method": null,
+    "sam_enabled": false
+  },
+  "candidate_provenance": {
+    "version": {
+      "runtime": {
+        "sha256": {
+          "fixture": "synthetic"
+        }
+      },
+      "feature": null
+    },
+    "config": {
+      "models": {},
+      "evaluation": {
+        "sam_repetitions": 3
+      }
+    },
+    "task": "2d",
+    "protocol": "synthetic polygons",
+    "selection_method": null,
+    "sam_enabled": false
+  },
+  "per_scene": [
+    {
+      "scene": "synthetic_0",
+      "samples_or_points": 1,
+      "reference": 0.0,
+      "candidate": 25.0,
+      "candidate_minus_reference": 25.0,
+      "reference_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/lerf_reference_0.json",
+        "sha256": "708a8ef77d0afb9e5dceabe75de95ecbf7394bd8c819d346f4093f284fd9efc2"
+      },
+      "candidate_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/lerf_candidate_0.json",
+        "sha256": "b6a4535c2d6e0a4e7c6112e08ba0eed46c03e880a6256f8ce83ee68f194017b0"
+      }
+    },
+    {
+      "scene": "synthetic_1",
+      "samples_or_points": 1,
+      "reference": 25.0,
+      "candidate": 50.0,
+      "candidate_minus_reference": 25.0,
+      "reference_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/lerf_reference_1.json",
+        "sha256": "99407e561815ea83fc2cfb50f116905bc1e8557d1449bc35c55a9d18327f4cb8"
+      },
+      "candidate_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/lerf_candidate_1.json",
+        "sha256": "ade7dace911958243e52aa312225453248eee5f7f4e03249fa9aa9cbbb0a4802"
+      }
+    },
+    {
+      "scene": "synthetic_2",
+      "samples_or_points": 1,
+      "reference": 50.0,
+      "candidate": 75.0,
+      "candidate_minus_reference": 25.0,
+      "reference_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/lerf_reference_2.json",
+        "sha256": "fabb976f04ae0e85ae9a00608c0f284201f1d303e97bc0b35c4ca3ec0727af64"
+      },
+      "candidate_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/lerf_candidate_2.json",
+        "sha256": "d4962102901f9d0f3ab79fdb647a95d00727c9276d68ddbc7ded3951bdd8a10d"
+      }
+    }
+  ],
+  "estimates": {
+    "reference": {
+      "estimate": 25.0,
+      "bootstrap_mean": 24.895000000000003,
+      "bootstrap_std": 11.691159004796877,
+      "ci95_low": 0.0,
+      "ci95_high": 50.0
+    },
+    "candidate": {
+      "estimate": 50.0,
+      "bootstrap_mean": 49.895,
+      "bootstrap_std": 11.691159004796878,
+      "ci95_low": 25.0,
+      "ci95_high": 75.0
+    },
+    "candidate_minus_reference": {
+      "estimate": 25.0,
+      "bootstrap_mean": 25.0,
+      "bootstrap_std": 0.0,
+      "ci95_low": 25.0,
+      "ci95_high": 25.0
+    }
+  }
+}

@@ -34,7 +34,8 @@ def load_bundle(directory, gaussian):
         raise ValueError("Feature shape differs from manifest")
     if features.ndim != 2 or len(features) != n or support.shape != (n,):
         raise ValueError('Invalid full-scene feature/support shape')
-    if not torch.isfinite(features).all() or not torch.equal(keep, select_support(support, audit["dara"]["support_drop_fraction"])):
+    if not torch.isfinite(features).all() or not torch.equal(keep, select_support(support, audit["dara"]["support_drop_fraction"],
+                                                                               audit["dara"].get("gaussian_count_threshold"))):
         raise ValueError('Invalid features or reliable-support index mapping')
     return features, support, keep, audit
 

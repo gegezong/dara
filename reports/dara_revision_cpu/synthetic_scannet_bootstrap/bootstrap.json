@@ -1,0 +1,125 @@
+{
+  "schema": "dara_paired_cluster_bootstrap_v1",
+  "kind": "synthetic",
+  "dataset": "scannet",
+  "metric": "miou",
+  "scannet_classes": 10,
+  "value_unit": "percent",
+  "difference_unit": "percentage_points",
+  "cluster": "scene",
+  "aggregation": "equal_weighted_scene_mean",
+  "draws": 10000,
+  "seed": 42,
+  "reference_name": "SYNTHETIC_reference",
+  "candidate_name": "SYNTHETIC_candidate",
+  "reference_provenance": {
+    "version": {
+      "runtime": {
+        "sha256": {
+          "fixture": "synthetic"
+        }
+      },
+      "feature": null
+    },
+    "config": {
+      "models": {},
+      "evaluation": {
+        "sam_repetitions": 3
+      }
+    },
+    "task": "scannet",
+    "protocol": "scannet_valid_gt_opacity_v1",
+    "selection_method": null,
+    "sam_enabled": false
+  },
+  "candidate_provenance": {
+    "version": {
+      "runtime": {
+        "sha256": {
+          "fixture": "synthetic"
+        }
+      },
+      "feature": null
+    },
+    "config": {
+      "models": {},
+      "evaluation": {
+        "sam_repetitions": 3
+      }
+    },
+    "task": "scannet",
+    "protocol": "scannet_valid_gt_opacity_v1",
+    "selection_method": null,
+    "sam_enabled": false
+  },
+  "per_scene": [
+    {
+      "scene": "synthetic_0",
+      "samples_or_points": 6,
+      "reference": 32.5,
+      "candidate": 50.0,
+      "candidate_minus_reference": 17.5,
+      "reference_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/scannet_reference_0.json",
+        "sha256": "e0d5cd2c2e5e24a017cf3276b9ee470c1b69242c285518aa93aa7da246e33fa7"
+      },
+      "candidate_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/scannet_candidate_0.json",
+        "sha256": "1d78869617d22f3d0d267d5682b26e51deae1bf25705cac5df5be0b698a1b8ff"
+      }
+    },
+    {
+      "scene": "synthetic_1",
+      "samples_or_points": 6,
+      "reference": 50.0,
+      "candidate": 70.83333333333333,
+      "candidate_minus_reference": 20.83333333333333,
+      "reference_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/scannet_reference_1.json",
+        "sha256": "4d1bc89d59fc028d4ee24f66cad22fde56f4b6e8e72d7f6dc825b9a87a25a248"
+      },
+      "candidate_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/scannet_candidate_1.json",
+        "sha256": "d45e4299b0b327afdb81875876fafe83159b1a9eb923f56b27afb3a9508f6a0d"
+      }
+    },
+    {
+      "scene": "synthetic_2",
+      "samples_or_points": 6,
+      "reference": 70.83333333333333,
+      "candidate": 100.0,
+      "candidate_minus_reference": 29.16666666666667,
+      "reference_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/scannet_reference_2.json",
+        "sha256": "526ecc86aef69beca77cdccc959ca512282d789cb28933ed8c403ce7d48fdc1f"
+      },
+      "candidate_source": {
+        "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/scannet_candidate_2.json",
+        "sha256": "342b0329ced92c102fe63788ca709fe10d804cdd09c443b7028b1b2fdedcacfc"
+      }
+    }
+  ],
+  "estimates": {
+    "reference": {
+      "estimate": 51.11111111111111,
+      "bootstrap_mean": 51.02905555555555,
+      "bootstrap_std": 8.970925420919412,
+      "ci95_low": 32.5,
+      "ci95_high": 70.83333333333333
+    },
+    "candidate": {
+      "estimate": 73.6111111111111,
+      "bootstrap_mean": 73.50222222222223,
+      "bootstrap_std": 11.736562634264965,
+      "ci95_low": 50.0,
+      "ci95_high": 100.0
+    },
+    "candidate_minus_reference": {
+      "estimate": 22.5,
+      "bootstrap_mean": 22.473166666666668,
+      "bootstrap_std": 2.8058205508395657,
+      "ci95_low": 17.5,
+      "ci95_high": 29.16666666666667
+    }
+  }
+}

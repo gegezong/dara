@@ -1,0 +1,59 @@
+{
+  "schema": "dara_object_removal_metrics_v1",
+  "kind": "synthetic",
+  "manifest": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/removal/manifest.json",
+  "gt_provenance": "Independent artificial test mask",
+  "gt_threshold": 0.5,
+  "selection_threshold": 0.5,
+  "views": [
+    {
+      "scene": "synthetic",
+      "view": "example",
+      "tc": 0.5,
+      "target_pixels": 2,
+      "covered_target_pixels": 1,
+      "selection_pixels": 2,
+      "nt_mae": 0.16666666666666666,
+      "non_target_pixels": 2,
+      "non_target_abs_rgb_error": 1.0,
+      "inputs": {
+        "before": {
+          "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/removal/before.png",
+          "sha256": "7899d6ced52159786ff083934df42788da01a30b7ed9bb7756d7f3f5a94ef685"
+        },
+        "after": {
+          "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/removal/after.png",
+          "sha256": "61a9f8d944d6cfc16bf000743259e8c00fdd6a7e81860250969997c38c7fc512"
+        },
+        "target_gt_mask": {
+          "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/removal/target_gt_mask.png",
+          "sha256": "ab430075a44d8af1beee28e2d86cf7db101b2e9cde50aa9c62f84a514edf196e"
+        },
+        "selection_projection_mask": {
+          "path": "/remote-home/yxy/DARA/reports/dara_revision_cpu/synthetic_inputs/removal/selection_projection_mask.png",
+          "sha256": "d33909096e55e15502fb96fa9d4f5040e82abfafd142961129724278508396b9"
+        }
+      }
+    }
+  ],
+  "global_summary": {
+    "views": 1,
+    "tc_defined_views": 1,
+    "nt_mae_defined_views": 1,
+    "tc_macro": 0.5,
+    "nt_mae_macro": 0.16666666666666666,
+    "tc_pooled": 0.5,
+    "nt_mae_pooled": 0.16666666666666666
+  },
+  "scene_summaries": {
+    "synthetic": {
+      "views": 1,
+      "tc_defined_views": 1,
+      "nt_mae_defined_views": 1,
+      "tc_macro": 0.5,
+      "nt_mae_macro": 0.16666666666666666,
+      "tc_pooled": 0.5,
+      "nt_mae_pooled": 0.16666666666666666
+    }
+  }
+}

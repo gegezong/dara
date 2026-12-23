@@ -23,7 +23,7 @@ def load_sam1(ckpt_path=None):
             f"Problem loading SAM. Your model type: {sam_type} \
         should match your checkpoint path: {ckpt_path}."
         )
-    sam.cuda()
+    sam.eval().requires_grad_(False).cuda()
     return SamPredictor(sam)
 
 

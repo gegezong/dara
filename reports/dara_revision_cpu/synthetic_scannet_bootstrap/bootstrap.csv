@@ -1,0 +1,4 @@
+kind,dataset,metric,series,label,unit,estimate,bootstrap_mean,bootstrap_std,ci95_low,ci95_high
+synthetic,scannet,miou,reference,SYNTHETIC_reference,percent,51.11111111111111,51.02905555555555,8.970925420919412,32.5,70.83333333333333
+synthetic,scannet,miou,candidate,SYNTHETIC_candidate,percent,73.6111111111111,73.50222222222223,11.736562634264965,50.0,100.0
+synthetic,scannet,miou,candidate_minus_reference,SYNTHETIC_candidate - SYNTHETIC_reference,percentage_points,22.5,22.473166666666668,2.8058205508395657,17.5,29.16666666666667
