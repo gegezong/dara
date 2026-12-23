@@ -127,15 +127,15 @@ if __name__ == "__main__":
     parser.add_argument(
         "--scene",
         nargs="+",
-        default=["scene0070_00"],
+        default=["scene0140_00"],
         # default=[ 'scene0000_00', 'scene0062_00', 'scene0070_00', 'scene0097_00', 'scene0140_00', 'scene0200_00', 'scene0347_00', 'scene0400_00', 'scene0590_00', 'scene0645_00'],
         help="ScanNet scene name(s). Default: scene0062_00",
     )
     parser.add_argument(
         "--mode",
         choices=["baseline", "ray", "core", "dual"],
-        default="dual",
-        help="DARA mode. Default: dual",
+        default="baseline",
+        help="DARA mode. Default: baseline",
     )
     parser.add_argument(
         "--ray_threshold",

@@ -2,8 +2,8 @@
 scene=$1
 config=$2
 mode=${3:-dual}
-ray_threshold=${4:-0.30}
-core_coverage=${5:-0.40}
+ray_threshold=${4:-0.10}
+core_coverage=${5:-0.80}
 
 it="30000"
 src_path="lerf_ovs"

@@ -1,8 +1,8 @@
 #!/bin/bash
 scene=$1
 mode=${2:-dual}
-ray_threshold=${3:-0.30}
-core_coverage=${4:-0.40}
+ray_threshold=${3:-0.10}
+core_coverage=${4:-0.80}
 
 it="30000"
 src_path="lerf_ovs"

@@ -24,6 +24,7 @@ class StrictLUDVIGCLIP(ludvig_clip.LUDVIGCLIP):
         previous_checkpoint=os.environ.get('DARA_CLIP_CKPT')
         os.environ['DARA_CLIP_CKPT']=checkpoint
         self.smoke_views=getattr(cfg,'smoke_views',None)
+        requested_views=getattr(cfg,'eval_view_names',None)
         # The historical parent reads this module-global namespace.
         ludvig_clip.args = cfg
         try:
@@ -38,7 +39,17 @@ class StrictLUDVIGCLIP(ludvig_clip.LUDVIGCLIP):
             self.config['evaluation_diffusion']=dict(self.config.get('evaluation_diffusion',{}),threshold=threshold)
         if not cfg.no_sam and not self.use_sam:
             raise ValueError('--sam requires an evaluation config with an existing sam_ckpt')
-        if self.smoke_views:
+        if requested_views:
+            names=list(requested_views)
+            missing=[name for name in names if name not in self.gt_ann]
+            if missing: raise ValueError('Unknown evaluation views: '+','.join(missing))
+            if len(set(names))!=len(names): raise ValueError('Duplicate evaluation views')
+            self.gt_ann={name:self.gt_ann[name] for name in names}
+            self.prompts=sorted({p for ann in self.gt_ann.values() for p in ann})
+            self.prompt2idx={p:i for i,p in enumerate(self.prompts)}
+            self.clip_model.set_positives(self.prompts)
+            self.relev=self.compute_relevancies(); self.base_relev=self.relev.clone()
+        elif self.smoke_views:
             names=sorted(self.gt_ann)[:self.smoke_views]
             self.gt_ann={name:self.gt_ann[name] for name in names}
             self.prompts=sorted({p for ann in self.gt_ann.values() for p in ann})
@@ -178,6 +189,7 @@ def main():
     p.add_argument('--eval_3d_threshold',type=float)
     p.add_argument('--no_saving',action='store_true')
     p.add_argument('--smoke_views',type=int)
+    p.add_argument('--eval_view_names',nargs='+')
     p.add_argument('--qsg_cut',action='store_true')
     p.add_argument('--sam',dest='no_sam',action='store_false')
     p.add_argument('--n_runs',type=int,default=3,help='Original SAM repetition count; no-SAM runs once')

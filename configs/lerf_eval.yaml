@@ -1,7 +1,7 @@
 dst_dir: logs/lerf
 evaluate: dataset/lerf_ovs/label
 diffusion_cfg:
-  num_neighbors: 68  #200
+  num_neighbors: 64  #200
   num_iterations: 200
   # DINOv2 feature 相似性转换成图边权时的带宽参数.先比较一个 Gaussian与它 kNN 邻居之间
   #的 DINO feature 距离，再通过类似 RBF/Gaussian kernel 的函数转成 edge similarity。
@@ -15,7 +15,7 @@ diffusion_cfg:
 evaluation:
   #LUDVIG不是直接拿所有 relevancy 值计算自动 threshold，而是先保留：r(p)/max_r>0.8,
   # 这一部分高响应值，再用 Otsu 等自动阈值方法确定最终 segmentation threshold。
-  cutoff: .8
+  cutoff: .5
   #在评价前，对 2D relevancy heatmap 做一次 5×5 average smoothing。目的就是让 heatmap 少一点零碎噪声。
   smooth: 5
 evaluation_diffusion:

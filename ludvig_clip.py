@@ -11,6 +11,7 @@ from sklearn.decomposition import PCA
 from torchvision.transforms.functional import to_pil_image
 
 from diffusion.clip import GraphDiffusionCLIP
+from diffusion.qsg_cut import QSGCut
 from utils.image import save_img, image_from_path
 from utils.sam import load_sam, sam_predict
 from utils.visualization import mask_superposition, viz_normalization
@@ -52,7 +53,13 @@ class LUDVIGCLIP(LUDVIGBase):
             self.sam_model = load_sam(self.config.sam_ckpt)
         self.use_sam = not args.no_sam and self.sam_model is not None
         self.use_diffusion = not args.no_diffusion and self.config.get("diffusion_cfg", None) is not None
+        self.use_qsg_cut = args.qsg_cut
+        if self.use_qsg_cut and self.config.get("qsg_cut_cfg", None) is None:
+            raise ValueError("--qsg_cut requires qsg_cut_cfg in the YAML config.")
+        if self.use_qsg_cut and not self.use_diffusion:
+            raise ValueError("--qsg_cut requires graph diffusion; do not use --no_diffusion.")
         self.eval_3d = cfg.eval_3d
+        self.eval_3d_threshold = getattr(cfg, 'eval_3d_threshold', None)
         if self.eval_3d and self.use_sam:
             raise ValueError(
                 "--eval_3d implements the Table 4 3D object-selection protocol and "
@@ -63,7 +70,10 @@ class LUDVIGCLIP(LUDVIGBase):
                 "--eval_3d requires graph diffusion. Do not combine it with --no_diffusion."
             )
         self.graph_diffusion = None
+        self.qsg_cut = None
         self.relev = self.compute_relevancies()
+        # Keep the direct uplifted relevance for the A/B/C ablation.
+        self.base_relev = self.relev.clone()
         self.n_runs = cfg.n_runs
         self.save = not cfg.no_saving
         self.pbar = None
@@ -76,11 +86,12 @@ class LUDVIGCLIP(LUDVIGBase):
         return self.clip_model.get_max_across(sem)
 
     def evaluate_base(self, save=True):
-        """Evaluate 3D relevancies `self.relev` on LERF localization and segmentation."""
+        """Evaluate direct lifted relevancies (A: Direct + Otsu)."""
         return self.evaluate_lerf(
             save_loc=save,
-            save_seg=save * (not self.use_diffusion),
+            save_seg=save if self.use_qsg_cut else save * (not self.use_diffusion),
             use_sam=self.use_sam,
+            mask_dir_name="masks_direct" if self.use_qsg_cut else None,
             **self.config.get("evaluation", dict()),
         )
 
@@ -92,6 +103,38 @@ class LUDVIGCLIP(LUDVIGBase):
             eval_3d=self.eval_3d,
             **self.config.get("evaluation_diffusion", dict()),
         )
+
+    def evaluate_qsg_cut(self, save=True):
+        """Evaluate QSG-Cut as a segmentation-only refinement stage."""
+        return self.evaluate_lerf(
+            use_sam=False,
+            save_seg=save,
+            mask_dir_name="masks_qsg_cut",
+            **self.config.get(
+                "evaluation_qsg_cut",
+                self.config.get("evaluation_diffusion", dict()),
+            ),
+        )
+
+    def run_qsg_cut(self):
+        """Run seeded, Otsu-restricted QSG-Cut on the fixed LUDVIG graph."""
+        if self.graph_diffusion is None or not hasattr(self, "diffusion_relev"):
+            raise RuntimeError("QSG-Cut requires graph diffusion to run first.")
+        t0 = time()
+        self.qsg_cut = QSGCut(
+            graph_diffusion=self.graph_diffusion,
+            **dict(self.config.qsg_cut_cfg),
+        )
+        print(
+            "[QSG-Cut v2] Seeds/candidate: direct text relevance + LUDVIG Otsu; "
+            "graph: fixed LUDVIG k-NN/DINO; output gates continuous diffusion relevance."
+        )
+        self.relev = self.qsg_cut(
+            self.base_relev,
+            self.diffusion_relev,
+            prompts=self.prompts,
+        )
+        print(f"Total time for QSG-Cut v2: {round(time()-t0)} seconds.")
 
     def run_diffusion(self):
         """Run graph diffusion to refine 3D CLIP relevancy scores."""
@@ -107,12 +150,13 @@ class LUDVIGCLIP(LUDVIGBase):
             **self.config.diffusion_cfg,
         )
         self.relev = self.graph_diffusion().T
+        self.diffusion_relev = self.relev.clone()
         print(
             f"Total time for graph initialization + graph diffusion: {round(time()-t0)} seconds."
         )
         self.visualize_regularizer()
 
-    def binarize_3d_relevancies(self, relevancies, thres="otsu", cutoff=0.0):
+    def binarize_3d_relevancies(self, relevancies, thres="otsu", cutoff=0.0, threshold=None):
         """Binarize per-Gaussian relevancies before rendering.
 
         This implements the pre-render binarization step used by the LERF
@@ -125,6 +169,8 @@ class LUDVIGCLIP(LUDVIGBase):
             cutoff (float): Rough normalized cutoff applied before automatic
                 thresholding. For the no-SAM diffusion setting used by the
                 paper, this is 0.
+            threshold (float, optional): If provided, use this fixed absolute
+                relevancy threshold instead of automatic thresholding.
 
         Returns:
             torch.Tensor: Binary per-Gaussian masks of shape (P, N), stored
@@ -153,15 +199,20 @@ class LUDVIGCLIP(LUDVIGBase):
                 print(f"[3D eval] {prompt}: no values above cutoff; selecting 0 Gaussians.")
                 continue
 
-            threshold = method(values)
-            mask_3d = rel > threshold
+            if threshold is None:
+                threshold_value = method(values)
+                threshold_label = "auto"
+            else:
+                threshold_value = float(threshold)
+                threshold_label = "fixed"
+            mask_3d = rel > threshold_value
             binary_relevancies[k] = mask_3d.to(relevancies.dtype)
 
             selected = int(mask_3d.sum().item())
             total = mask_3d.numel()
             ratio = 100.0 * selected / total
             print(
-                f"[3D eval] {prompt}: threshold={float(threshold):.6f}, "
+                f"[3D eval] {prompt}: threshold={float(threshold_value):.6f} ({threshold_label}), "
                 f"selected={selected}/{total} Gaussians ({ratio:.3f}%)."
             )
 
@@ -247,6 +298,7 @@ class LUDVIGCLIP(LUDVIGBase):
         save_seg=False,
         use_sam=False,
         eval_3d=False,
+        mask_dir_name=None,
         **kwargs,
     ):
         """Evaluate on each test image in LERF.
@@ -268,6 +320,7 @@ class LUDVIGCLIP(LUDVIGBase):
                 self.relev,
                 thres=kwargs.get("thres", "otsu"),
                 cutoff=0.0,
+                threshold=kwargs.get("threshold", None),
             )
 
         for ev in self.gt_ann.keys():
@@ -283,12 +336,17 @@ class LUDVIGCLIP(LUDVIGBase):
                 logdir_loc = os.path.join(self.logdir, "localization", ev)
                 os.makedirs(logdir_loc, exist_ok=True)
             if save_seg:
-                name = (
-                    "masks"
-                    + "_diffusion" * self.use_diffusion
-                    + "_sam" * self.use_sam
-                    + "_3d" * eval_3d
-                )
+                if mask_dir_name is not None:
+                    name = mask_dir_name
+                else:
+                    name = (
+                        "masks"
+                        + "_diffusion" * self.use_diffusion
+                        + "_sam" * self.use_sam
+                        + "_3d" * eval_3d
+                    )
+                    if eval_3d and kwargs.get("threshold", None) is not None:
+                        name += f"_thr{int(round(float(kwargs['threshold']) * 1000)):03d}"
                 logdir_seg = os.path.join(self.logdir, name, ev)
                 os.makedirs(os.path.join(logdir_seg, "comp"), exist_ok=True)
                 os.makedirs(os.path.join(logdir_seg, "ground_truth"), exist_ok=True)
@@ -563,6 +621,27 @@ class LUDVIGCLIP(LUDVIGBase):
                 dstf.write(msg + "\n")
             print()
 
+        if self.use_qsg_cut:
+            print("--------------- Evaluating with QSG-Cut v2 ---------------")
+            self.run_qsg_cut()
+            iou_qsg, _, macc_qsg, qsg_time = self.evaluate_qsg_cut(save=self.save)
+            qsg_msgs = (
+                f"IoU QSG-Cut v2: {float(iou_qsg):.3f}",
+                f"Segmentation mAcc QSG-Cut v2 (Acc@0.25): {float(macc_qsg):.3f}",
+                f"QSG-Cut v2 evaluation time: {float(qsg_time):.1f} seconds",
+            )
+            for msg in qsg_msgs:
+                print(msg)
+                dstf.write(msg + "\n")
+            print()
+
+        # Restore diffusion relevance for the existing feature visualization path.
+        # is enabled. Restore that state after the QSG-Cut segmentation ablation.
+        if self.use_diffusion and hasattr(self, "diffusion_relev"):
+            self.relev = self.diffusion_relev
+        else:
+            self.relev = self.base_relev
+
         dstf.close()
         self.save_features()
 
@@ -580,10 +659,21 @@ if __name__ == "__main__":
     parser.add_argument("--no_sam", action="store_true")  #
     parser.add_argument("--no_diffusion", action="store_true")  #
     parser.add_argument(
+        "--qsg_cut",
+        action="store_true",
+        help="Evaluate QSG-Cut after LUDVIG graph diffusion.",
+    )
+    parser.add_argument(
         "--eval_3d",
         action="store_true",
         help="Evaluate the Table 4 3D object-selection protocol: binarize diffused "
         "per-Gaussian relevancies before rendering, then threshold again in 2D.",
+    )
+    parser.add_argument(
+        "--eval_3d_threshold",
+        type=float,
+        default=None,
+        help="Override the automatic 3D binarization threshold with a fixed relevancy value.",
     )
     parser.add_argument("--tag", type=str)  #
     parser.add_argument("--n_runs", type=int, default=3)  #

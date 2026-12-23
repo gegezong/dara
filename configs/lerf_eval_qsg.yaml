@@ -1,0 +1,43 @@
+dst_dir: logs/lerf
+evaluate: dataset/lerf_ovs/label
+
+diffusion_cfg:
+  # Fixed LUDVIG baseline for A/B/C. Do not tune this inside QSG experiments.
+  num_neighbors: 68
+  num_iterations: 200
+  feature_bandwidth: .5
+  reg_bandwidth: 2
+  logreg: .001
+
+evaluation:
+  cutoff: .8
+  smooth: 5
+
+evaluation_diffusion:
+  cutoff: 0
+
+qsg_cut_cfg:
+  # Solver/diffusion sparsification of the already-fixed LUDVIG graph only.
+  # This does NOT change baseline num_neighbors=68 above.
+  solver_edges_per_node: 8
+
+  # Same conservative top-0.1% confidence convention already present in LUDVIG.
+  seed_quantile: 0.999
+
+  # Seeded graph diffusion runs to convergence (or this safety cap).
+  diffusion_max_iterations: 100
+  diffusion_tolerance: 0.0001
+
+  # Global pairwise-vs-unary balance; pairwise degree is normalized per query.
+  pairwise_balance: 1.0
+
+  # Integer capacities required by scipy.sparse.csgraph.maximum_flow.
+  capacity_scale: 1000
+  hard_seed_multiplier: 100.0
+
+  # Automatic text-edge bandwidth has this numerical lower bound.
+  sigma_floor: 0.03
+
+evaluation_qsg_cut:
+  cutoff: 0
+  smooth: 5

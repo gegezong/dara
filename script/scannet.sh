@@ -1,6 +1,6 @@
 #!/bin/bash
 scene=$1
-mode=${2:-dual}
+mode=${2:-baseline}
 ray_threshold=${3:-0.10}
 core_coverage=${4:-0.80}
 

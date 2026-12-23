@@ -35,6 +35,7 @@ outputs/
 results/
 logs/
 logs_old/
+logs_old2/
 
 # 权重文件
 checkpoints/

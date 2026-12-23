@@ -23,6 +23,8 @@ def main():
     p.add_argument('--run_tag',required=True,help='New unique output prefix; existing runs are never overwritten')
     p.add_argument('--pixel_cache',default='logs/dara_pixel_cache')
     p.add_argument('--artifact_root',help='Optional output filesystem for large strict bundles and LERF evaluations')
+    p.add_argument('--uplift_view_names',nargs='+')
+    p.add_argument('--eval_view_names',nargs='+')
     p.add_argument('--smoke',action='store_true',help='Exactly two uplift views, one LERF evaluation view, 192x256 uplift')
     p.add_argument('--qsg_cut',action='store_true')
     p.add_argument('--eval_config')
@@ -44,7 +46,7 @@ def main():
         annotations=[v for v in annotations if 'info' in v]
         if not annotations:p.error('No existing LERF annotations')
         h,w=annotations[0]['info']['height'],annotations[0]['info']['width']
-        names=sorted(Path(v['info']['name']).stem for v in annotations)[:2]
+        names=a.uplift_view_names or sorted(Path(v['info']['name']).stem for v in annotations)[:2]
     else:
         cameras=json.loads((scene/'transforms_train.json').read_text());h,w=cameras['h'],cameras['w']
     logs=ROOT/'logs/dara_pipeline'/a.scene/a.run_tag
@@ -86,7 +88,8 @@ def main():
              '--gs_source',str(ply),'--colmap_dir',str(scene),'--tag',f'{a.scene}/{a.run_tag}/evaluation_{a.protocol}',
              '--height',str(h),'--width',str(w),'--clip_bundle',bundles['clip'],'--dino_bundle',bundles['dinov2'],'--no_saving']
         if a.protocol=='3d':cmd+=['--eval_3d']
-        if a.smoke:cmd+=['--smoke_views','1']
+        if a.eval_view_names:cmd+=['--eval_view_names',*a.eval_view_names]
+        elif a.smoke:cmd+=['--smoke_views','1']
         if a.qsg_cut:cmd+=['--qsg_cut']
         if a.sam:cmd+=['--sam','--n_runs',str(a.n_runs)]
     run(cmd,'evaluation')

@@ -1,8 +1,8 @@
 dst_dir: logs/ScanNet
 prune_gaussians: .50
 dara:
-  ray_gate: true
-  core_gate: true
+  ray_gate: false
+  core_gate: false
   ray_threshold: 0.10
   core_coverage: 0.80
 apply_pca: True
