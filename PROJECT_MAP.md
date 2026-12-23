@@ -24,7 +24,7 @@ DARA 用于训练无关的开放词汇三维场景理解，包含两个核心模
 - `script/dara_paper.py` 为当前论文的特征构建、评估和三维选择入口，参数在 `configs/dara_paper.yaml`。
 - `script/dara_bootstrap.py` 和 `script/dara_removal_metrics.py` 为返修用的独立 CPU 评价工具。
 - `script/lerf_qsg_eval.sh` 和 `configs/lerf_eval_qsg.yaml` 保留历史 seeded/Otsu 图割流水线。
-- `archive/legacy/` 保存历史脚本、示例图和相关实验记录。
+- `archive/legacy/` 保存历史脚本和相关实验记录。当前项目插图位于 `pictures/`。
 - `archive/patches/`：补丁包和 support-fallback 压缩包，只用于归档。
 
 ## 当前论文入口
