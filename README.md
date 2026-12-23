@@ -23,6 +23,8 @@ DARA attaches open-vocabulary features to a reconstructed 3D Gaussian Splatting 
 
 ## Setup
 
+For a new server, see the [migration guide](docs/SERVER_MIGRATION.md) for the dataset and checkpoint layout, CPU verification, and CUDA build commands.
+
 ```bash
 git clone https://github.com/gegezong/dara.git
 cd dara
