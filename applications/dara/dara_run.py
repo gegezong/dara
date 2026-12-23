@@ -163,14 +163,9 @@ def find_extractor(explicit: str | None) -> Path:
             return p.resolve()
         raise FileNotFoundError(p)
 
-    candidates = [
-        REPO_ROOT / "applications/dara/ludvig_extract_target_gaussians_dara_v3.py",
-        REPO_ROOT / "applications/dara/dara_extract_target_gaussians.py",
-        REPO_ROOT / "applications/dara/ludvig_extract_target_gaussians_dara_v2.py",
-    ]
-    for p in candidates:
-        if p.is_file():
-            return p.resolve()
+    extractor = REPO_ROOT / "applications/dara/dara_extract_target_gaussians.py"
+    if extractor.is_file():
+        return extractor.resolve()
 
     raise FileNotFoundError(
         "Could not find the extraction script. Expected "

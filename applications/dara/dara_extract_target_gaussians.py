@@ -6,7 +6,7 @@ CLIP + DINOv2 graph-diffusion segmentation.
 Run this command from the DARA repository root.
 
 Typical usage (run all stages):
-    python ludvig_extract_target_gaussians.py \
+    python applications/dara/dara_extract_target_gaussians.py \
         --scene-dir ./dataset/bonsai \
         --gs-source ./dataset/bonsai/gs/point_cloud/iteration_30000/point_cloud.ply \
         --prompt "bonsai in a ceramic pot" \
@@ -16,7 +16,7 @@ Typical usage (run all stages):
         --render
 
 Reuse already-computed DINOv2 / CLIP features:
-    python ludvig_extract_target_gaussians.py \
+    python applications/dara/dara_extract_target_gaussians.py \
         --scene-dir ./dataset/bonsai \
         --gs-source ./dataset/bonsai/gs/point_cloud/iteration_30000/point_cloud.ply \
         --prompt "bonsai in a ceramic pot" \

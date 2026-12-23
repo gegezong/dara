@@ -37,7 +37,7 @@ python script/dara_paper.py evaluate --task 3d --selection-method rm_fixed_gc \
 
 主实验、历史协议对照和 CUDA 构建要求见 [实现审查](DARA_IMPLEMENTATION_AUDIT.md)。返修实验命令及 CPU 验证见 [返修记录](DARA_REVISION_CPU_PROGRESS.md)。
 
-目标提取、编辑和可视化入口位于 `applications/dara/`。历史特征提升和 seeded/Otsu 评估可通过 `script/lerf_uplift.sh` 与 `script/lerf_qsg_eval.sh` 复现。旧 Python 模块名保留为薄兼容层，来源和许可见 [NOTICE.txt](NOTICE.txt) 与 [LICENSE.txt](LICENSE.txt)。
+目标提取、编辑和可视化入口位于 `applications/dara/`。历史特征提升和 seeded/Otsu 评估可通过 `script/lerf_uplift.sh` 与 `script/lerf_qsg_eval.sh` 复现。旧 Python 入口集中在 [历史兼容目录](archive/legacy/compat/README.md)，来源和许可见 [NOTICE.txt](NOTICE.txt) 与 [LICENSE.txt](LICENSE.txt)。
 
 ## 清理原则
 
