@@ -177,7 +177,7 @@ def infer_image_size(scene_dir: Path):
 
 
 def build_render_model(scene_dir: Path, source_ply: Path, h: int, w: int):
-    from ludvig_base import LUDVIGBase
+    from dara_base import DARABase
     from utils.config import Config
 
     cfg = Config({
@@ -190,7 +190,7 @@ def build_render_model(scene_dir: Path, source_ply: Path, h: int, w: int):
         "height": h,
         "width": w,
     })
-    return LUDVIGBase(cfg)
+    return DARABase(cfg)
 
 
 def tensor_to_pil(x: torch.Tensor) -> Image.Image:

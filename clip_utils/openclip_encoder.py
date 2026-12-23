@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 import torch
 import os
+from pathlib import Path
 import torchvision
 import open_clip
 import numpy as np
@@ -19,15 +20,14 @@ class OpenCLIPNetwork:
             ]
         )
         self.clip_model_type = "ViT-B-16"
-        # self.clip_model_pretrained = 'laion2b_s34b_b88k'
-        # 修改：服务器路径（指向具体的权重文件）
-        local_ckpt_path = checkpoint_path or os.environ.get("DARA_CLIP_CKPT", "/remote-home/yxy/CAGE/checkpoints/CLIP-ViT-B-16/open_clip_model.safetensors")
+        default_checkpoint = (Path(__file__).resolve().parents[1] / "checkpoints"
+                              / "CLIP-ViT-B-16" / "open_clip_model.safetensors")
+        local_ckpt_path = os.fspath(checkpoint_path or os.environ.get("DARA_CLIP_CKPT") or default_checkpoint)
         self.checkpoint_path = local_ckpt_path
         self.clip_n_dims = 512
         model, _, _ = open_clip.create_model_and_transforms(
             self.clip_model_type,
-            # pretrained=self.clip_model_pretrained,
-            pretrained = local_ckpt_path,
+            pretrained=local_ckpt_path,
             precision=self.precision,
         )
         model.eval().requires_grad_(False)

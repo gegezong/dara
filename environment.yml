@@ -1,4 +1,4 @@
-name: ludvig
+name: dara
 channels:
   - nvidia
   - pytorch

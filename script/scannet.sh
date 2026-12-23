@@ -13,7 +13,7 @@ echo "[DARA] scene=${scene} mode=${mode} ray_threshold=${ray_threshold} core_cov
 mkdir -p logs/ScanNet/${scene}
 extra_args=("${@:5}")
 
-python ludvig_uplift.py \
+python dara_uplift.py \
     --colmap_dir ./dataset/${src_path}/$scene \
     --gs_source ./dataset/${src_path}/$scene/gs/point_cloud/iteration_30000/point_cloud.ply \
     --config configs/opengaussian_scannet.yaml \

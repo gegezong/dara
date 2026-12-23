@@ -3,7 +3,7 @@
 Short-command frontend for the DARA/LUDVIG target-Gaussian workflow.
 
 Put this file in the DARA repository root, next to:
-    ludvig_extract_target_gaussians_dara.py
+    dara_extract_target_gaussians.py
     dara_edit.py
 
 Examples
@@ -165,7 +165,7 @@ def find_extractor(explicit: str | None) -> Path:
 
     candidates = [
         REPO_ROOT / "applications/dara/ludvig_extract_target_gaussians_dara_v3.py",
-        REPO_ROOT / "applications/dara/ludvig_extract_target_gaussians_dara.py",
+        REPO_ROOT / "applications/dara/dara_extract_target_gaussians.py",
         REPO_ROOT / "applications/dara/ludvig_extract_target_gaussians_dara_v2.py",
     ]
     for p in candidates:
@@ -174,7 +174,7 @@ def find_extractor(explicit: str | None) -> Path:
 
     raise FileNotFoundError(
         "Could not find the extraction script. Expected "
-        "ludvig_extract_target_gaussians_dara.py in the current directory. "
+        "applications/dara/dara_extract_target_gaussians.py in the DARA repository. "
         "Use --extractor PATH if it has another name."
     )
 

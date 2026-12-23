@@ -16,12 +16,12 @@ class PipelineContract(unittest.TestCase):
         gate_tests.CUDAContract.setUpClass()
 
     def test_config_to_saved_bundle_graph_and_evaluation_render(self):
-        from ludvig_base import LUDVIGBase
-        from ludvig_uplift import LUDVIGUplift
+        from dara_base import DARABase
+        from dara_uplift import DARAUplift
         from utils.dara_semantics import load_bundle,semantic_copy,scatter_semantics
         from diffusion.clip import GraphDiffusionCLIP
         from gaussiansplatting.arguments import PipelineParams
-        from script.eval_dara_strict import StrictLUDVIGCLIP
+        from script.eval_dara_strict import StrictDARAClip
         from gaussiansplatting.gaussian_renderer import render
         fixture=gate_tests.CUDAContract()
         g,cam,_,_=fixture.fixture(opacities=[.1]*24)
@@ -41,8 +41,8 @@ class PipelineContract(unittest.TestCase):
             cfg={'pixel_cache':str(Path(tmp)/'pixels'),'dst_dir':tmp,'tag':'synthetic/dino','dara':{'implementation':'strict_v1','ray_absolute':.01},
                  'feature':{'name':'tests.audit_dataset.AuditDataset','directory':tmp}}
             args=argparse.Namespace(config=cfg,tag=None,load_ply=None,save_visualizations=False)
-            with patch.object(LUDVIGUplift,'init_gaussians',init):
-                m=LUDVIGUplift(args); m.uplift(); m.save()
+            with patch.object(DARAUplift,'init_gaussians',init):
+                m=DARAUplift(args); m.uplift(); m.save()
             f,s,keep,audit=load_bundle(m.logdir,g)
             from utils.config import Config
             saved_config=Config(str(Path(m.logdir)/'config.yaml'))
@@ -68,7 +68,7 @@ class PipelineContract(unittest.TestCase):
             cut=QSGCut(graph,solver_edges_per_node=2)(rel,values.T,prompts=['first','second'])
             self.assertEqual(tuple(cut.shape),tuple(rel.shape))
             self.assertTrue(torch.isfinite(cut).all())
-            ev=StrictLUDVIGCLIP.__new__(StrictLUDVIGCLIP)
+            ev=StrictDARAClip.__new__(StrictDARAClip)
             ev.gaussian=semantic; ev.render_gaussian=g; ev.semantic_indices=keep
             ev.pipe=m.pipe; ev.background_tensor=m.background_tensor
             # Three channels exercise the exact final evaluator renderer.

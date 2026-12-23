@@ -100,7 +100,7 @@ def _fmt_ablation_value(value):
 
 
 def get_dara_experiment_name(mode, ray_threshold, core_coverage, support_fallback=True):
-    """Match the experiment-directory naming used by ludvig_uplift.py."""
+    """Match the experiment-directory naming used by dara_uplift.py."""
     if mode == "baseline":
         return "baseline"
 

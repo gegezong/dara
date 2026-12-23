@@ -126,7 +126,7 @@ def save_bundle(directory, gaussian, features, keep, audit, dara, extension, inp
                  pixel_files=pixel_files,run_identity=run_identity,artifacts=artifacts,
                  feature_shape=list(features.shape),geometry_sha256=geometry_hash(gaussian),
                  git_head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),
-                 source_sha256={str(p.relative_to(ROOT)):file_hash(p) for p in [ROOT/'utils/dara_gate.py',ROOT/'utils/solver.py',ROOT/'ludvig_uplift.py',ROOT/'utils/dara_artifacts.py']})
+                 source_sha256={str(p.relative_to(ROOT)):file_hash(p) for p in [ROOT/'utils/dara_gate.py',ROOT/'utils/solver.py',ROOT/'dara_uplift.py',ROOT/'utils/dara_artifacts.py']})
     temp=path/'audit.json.tmp';temp.write_text(json.dumps(audit,indent=2)+'\n');temp.rename(path/'audit.json')
 
 

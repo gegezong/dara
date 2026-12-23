@@ -1,4 +1,4 @@
-# Add this block to the YAML used by ludvig_uplift.py.
+# Add this block to the YAML used by dara_uplift.py.
 # Defaults are dual-axis if this block is absent.
 dara:
   ray_gate: true

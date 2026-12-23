@@ -39,7 +39,7 @@ echo "[DARA] scene=${scene} evaluate=${exp_name}"
 
 extra_args=("${@:6}")
 
-python ludvig_clip.py \
+python dara_clip.py \
     --colmap_dir ./dataset/${src_path}/$scene \
     --gs_source ./dataset/${src_path}/$scene/gs/point_cloud/iteration_$it/point_cloud.ply \
     --config configs/${config}.yaml \

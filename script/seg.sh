@@ -20,7 +20,7 @@ elif [ "$scene" = "horns_left" ]; then
     scene="horns"
 fi
 
-python ludvig_uplift.py \
+python dara_uplift.py \
     --colmap_dir ./dataset/${src_path}/$scene/ \
     --gs_source ./dataset/${src_path}/$scene/gs/point_cloud/iteration_$it/point_cloud.ply \
     --config configs/$2.yaml \

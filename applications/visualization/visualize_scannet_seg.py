@@ -132,12 +132,12 @@ def print_legend(nyu_labels, target_id, target_names):
 
 def render_semantic_images(args, nyu_labels, target_id):
     """从相机视角渲染 2D 语义分割图（需要 CUDA）。"""
-    from ludvig_base import LUDVIGBase
+    from dara_base import DARABase
 
     # Scene 加载时会向 logdir 写 cameras.json / input.ply，需确保目录存在。
     os.makedirs(os.path.join(args.model_root, args.scene), exist_ok=True)
 
-    base = LUDVIGBase(argparse.Namespace(
+    base = DARABase(argparse.Namespace(
         config="configs/opengaussian_scannet.yaml",
         tag=args.scene,
         colmap_dir=os.path.join(args.data_root, args.scene),

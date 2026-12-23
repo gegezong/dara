@@ -6,14 +6,14 @@ import os
 from pathlib import Path
 import torch
 import numpy as np
-import ludvig_clip
-from ludvig_base import LUDVIGBase, reproducibility
+import dara_clip
+from dara_base import DARABase, reproducibility
 from diffusion.clip import GraphDiffusionCLIP
 from utils.dara_artifacts import local_extension_info, file_hash, runtime_sources
 from utils.dara_semantics import load_bundle, semantic_copy, scatter_semantics
 
 
-class StrictLUDVIGCLIP(ludvig_clip.LUDVIGCLIP):
+class StrictDARAClip(dara_clip.DARAClip):
     def __init__(self, cfg):
         local_extension_info()
         self.clip_bundle, self.dino_bundle = cfg.clip_bundle, cfg.dino_bundle
@@ -26,7 +26,7 @@ class StrictLUDVIGCLIP(ludvig_clip.LUDVIGCLIP):
         self.smoke_views=getattr(cfg,'smoke_views',None)
         requested_views=getattr(cfg,'eval_view_names',None)
         # The historical parent reads this module-global namespace.
-        ludvig_clip.args = cfg
+        dara_clip.args = cfg
         try:
             super().__init__(cfg)
         finally:
@@ -61,7 +61,7 @@ class StrictLUDVIGCLIP(ludvig_clip.LUDVIGCLIP):
         Path(self.logdir).mkdir(parents=True)
         (Path(self.logdir)/'strict_evaluation.json').write_text(json.dumps({
             'implementation':'strict_v1',
-            'runtime_sources':runtime_sources(['script/eval_dara_strict.py','diffusion/clip.py','diffusion/base.py','ludvig_clip.py','utils/dara_semantics.py']),
+            'runtime_sources':runtime_sources(['script/eval_dara_strict.py','diffusion/clip.py','diffusion/base.py','dara_clip.py','utils/dara_semantics.py']),
             'clip_bundle':self.clip_bundle,
             'dino_bundle':self.dino_bundle, 'render_geometry':'full original 3DGS',
             'semantic_nodes':len(self.semantic_indices),
@@ -102,11 +102,11 @@ class StrictLUDVIGCLIP(ludvig_clip.LUDVIGCLIP):
     def render(self, features, cam):
         full=scatter_semantics(features,self.semantic_indices,len(self.render_gaussian._xyz))
         proxy=copy.copy(self); proxy.gaussian=self.render_gaussian
-        return LUDVIGBase.render(proxy,full,cam)
+        return DARABase.render(proxy,full,cam)
 
     def render_rgb(self, cam):
         proxy=copy.copy(self); proxy.gaussian=self.render_gaussian
-        return LUDVIGBase.render_rgb(proxy,cam)
+        return DARABase.render_rgb(proxy,cam)
 
     def save_features(self, video=False):
         if self.save:
@@ -179,6 +179,10 @@ class StrictLUDVIGCLIP(ludvig_clip.LUDVIGCLIP):
         self.save_features(); print(json.dumps(result,indent=2)); return result
 
 
+# Compatibility with callers of the historical strict evaluator.
+StrictLUDVIGCLIP = StrictDARAClip
+
+
 def main():
     p=argparse.ArgumentParser()
     for name in ('gs_source','colmap_dir','config','clip_bundle','dino_bundle','tag'):
@@ -196,6 +200,6 @@ def main():
     p.set_defaults(load_ply=None,clip_features=None,dino_features=None,no_sam=True,
                    no_diffusion=False)
     cfg=p.parse_args(); reproducibility(0)
-    model=StrictLUDVIGCLIP(cfg); model.evaluate()
+    model=StrictDARAClip(cfg); model.evaluate()
 
 if __name__=='__main__': main()

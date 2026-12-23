@@ -8,7 +8,7 @@ Important correction from the previous package:
   The previous package kept the old declaration, which could cause a CUDA/C++ compile error.
 
 Distinct original project files modified by the final integration:
-1. ludvig_uplift.py
+1. dara_uplift.py
 2. utils/solver.py
 3. gaussiansplatting/scene/gaussian_model.py
 4. gaussiansplatting/submodules/diff-gaussian-rasterization/rasterize_points.cu

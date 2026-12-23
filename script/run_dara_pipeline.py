@@ -71,7 +71,7 @@ def main():
     bundles={}
     for model in (['dinov2','clip'] if a.dataset=='lerf' else ['scannet']):
         cfg=resolved_config('configs/dara_strict_'+model+'.yaml','config_'+model)
-        cmd=['ludvig_uplift.py','--config',cfg,'--gs_source',str(ply),'--colmap_dir',str(scene),
+        cmd=['dara_uplift.py','--config',cfg,'--gs_source',str(ply),'--colmap_dir',str(scene),
              '--tag',f'{a.scene}/{a.run_tag}/{model}','--height',str(192 if a.smoke else h),
              '--width',str(256 if a.smoke else w),'--dara_mode',a.mode,'--ray_absolute',str(a.ray_absolute),
              '--support_drop_fraction',str(a.support_drop_fraction),'--pixel_cache',a.pixel_cache]

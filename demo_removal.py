@@ -1,8 +1,8 @@
 import argparse
-from ludvig_uplift import LUDVIGUplift
+from dara_uplift import DARAUplift
 from utils.config import Config
 
-parser = argparse.ArgumentParser(description="Run the LUDVIGUplift model with configurable settings.")
+parser = argparse.ArgumentParser(description="Run the DARAUplift model with configurable settings.")
 args = parser.parse_args()
 
 tag ="bonsai"
@@ -21,6 +21,6 @@ for model in ["dinov2", "clip", "eval"]:
     cfg["tag"] = tag
     if model in ["clip", "dinov2"]:
         cfg["tag"] = tag + "/" + model
-    model = LUDVIGUplift(Config(cfg))
+    model = DARAUplift(Config(cfg))
     model.uplift()
     model.save()

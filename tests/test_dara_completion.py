@@ -109,8 +109,8 @@ class CompletionCUDAContracts(unittest.TestCase):
 
 class SAMProtocolContract(unittest.TestCase):
     def test_repeat_only_sam_and_average_original_metrics(self):
-        from script.eval_dara_strict import StrictLUDVIGCLIP
-        model=StrictLUDVIGCLIP.__new__(StrictLUDVIGCLIP)
+        from script.eval_dara_strict import StrictDARAClip
+        model=StrictDARAClip.__new__(StrictDARAClip)
         model.n_runs=3;model.use_sam=True;model.save=True
         saved=[]
         def method(save):

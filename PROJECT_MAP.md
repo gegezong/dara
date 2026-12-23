@@ -2,7 +2,7 @@
 
 ## 论文核心
 
-DARA 建立在 LUDVIG 的 2D-to-3D visual feature uplifting 上，包含两个方法创新：
+DARA 用于训练无关的开放词汇三维场景理解，包含两个核心模块。
 
 1. **DARA-gate（特征提取 / uplift 阶段）**
    - Ray Gate：按像素光线上的相对 Gaussian 贡献过滤弱关联。
@@ -17,14 +17,14 @@ DARA 建立在 LUDVIG 的 2D-to-3D visual feature uplifting 上，包含两个�
 
 ## 目录约定
 
-- `ludvig_*.py`、`utils/`、`diffusion/`、`predictors/`、`evaluation/`：LUDVIG 基线和论文核心算法。
+- `dara_*.py`、`utils/`、`diffusion/`、`predictors/` 和 `evaluation/` 包含场景工具、特征提升、图算法和评估流程。
 - `gaussiansplatting/`：Gaussian Splatting 与 DARA CUDA rasterizer。
 - `applications/dara/`：目标 Gaussian 提取、删除、重着色、palette 和 texture 可视化。
 - `applications/visualization/`：ScanNet 等结果可视化脚本。
 - `script/dara_paper.py` 为当前论文的特征构建、评估和三维选择入口，参数在 `configs/dara_paper.yaml`。
 - `script/dara_bootstrap.py` 和 `script/dara_removal_metrics.py` 为返修用的独立 CPU 评价工具。
 - `script/lerf_qsg_eval.sh` 和 `configs/lerf_eval_qsg.yaml` 保留历史 seeded/Otsu 图割流水线。
-- `archive/legacy/`：旧版本、备份脚本和旧实验入口，只用于回溯。
+- `archive/legacy/` 保存历史脚本、示例图和相关实验记录。
 - `archive/patches/`：补丁包和 support-fallback 压缩包，只用于归档。
 
 ## 当前论文入口
@@ -37,7 +37,7 @@ python script/dara_paper.py evaluate --task 3d --selection-method rm_fixed_gc \
 
 主实验、历史协议对照和 CUDA 构建要求见 [实现审查](DARA_IMPLEMENTATION_AUDIT.md)。返修实验命令及 CPU 验证见 [返修记录](DARA_REVISION_CPU_PROGRESS.md)。
 
-目标提取、编辑和可视化入口位于 `applications/dara/`。历史 uplift 和 seeded/Otsu 评估仍可通过 `script/lerf_uplift.sh` 与 `script/lerf_qsg_eval.sh` 复现。
+目标提取、编辑和可视化入口位于 `applications/dara/`。历史特征提升和 seeded/Otsu 评估可通过 `script/lerf_uplift.sh` 与 `script/lerf_qsg_eval.sh` 复现。旧 Python 模块名保留为薄兼容层，来源和许可见 [NOTICE.txt](NOTICE.txt) 与 [LICENSE.txt](LICENSE.txt)。
 
 ## 清理原则
 

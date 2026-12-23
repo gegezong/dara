@@ -39,7 +39,7 @@ echo "[DARA] scene=${scene} mode=${mode} experiment=${exp_name}"
 extra_args=("${@:5}")
 
 model=dinov2
-python ludvig_uplift.py \
+python dara_uplift.py \
     --colmap_dir ./dataset/${src_path}/$scene \
     --gs_source ./dataset/${src_path}/$scene/gs/point_cloud/iteration_$it/point_cloud.ply \
     --config configs/lerf_${model}.yaml \
@@ -52,7 +52,7 @@ python ludvig_uplift.py \
     "${extra_args[@]}"
 
 model=clip
-python ludvig_uplift.py \
+python dara_uplift.py \
     --colmap_dir ./dataset/${src_path}/$scene \
     --gs_source ./dataset/${src_path}/$scene/gs/point_cloud/iteration_$it/point_cloud.ply \
     --load_ply dinov2/${exp_name}/gaussians.ply \
