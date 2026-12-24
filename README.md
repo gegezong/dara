@@ -23,21 +23,26 @@ DARA attaches open-vocabulary features to a reconstructed 3D Gaussian Splatting 
 
 ## Setup
 
-For a new server, see the [migration guide](docs/SERVER_MIGRATION.md) for the dataset and checkpoint layout, CPU verification, and CUDA build commands.
+The paper environment uses Python 3.11 on Linux x86-64. Conda reads the pinned Python dependencies from [requirements.txt](requirements.txt), including PyTorch 2.5.1 with CUDA 11.8.
 
 ```bash
 git clone https://github.com/gegezong/dara.git
 cd dara
 conda env create -f environment.yml
-conda activate dara
+conda activate dara_env
+cp -n .env.example .env
+source script/activate_dara.sh
+python -m pip check
 ```
 
-Build the in-tree rasterizer in the active environment before running GPU preparation or rendering. Its defaults are CUDA 11.8 and compute capability 8.9. Set `CUDA_HOME` and `TORCH_CUDA_ARCH_LIST` for your machine when needed.
+Build the in-tree CUDA extensions before GPU preparation or rendering. The rasterizer build defaults to compute capability 8.9. Set `CUDA_HOME` and `TORCH_CUDA_ARCH_LIST` in your local `.env` or export them after loading it.
 
 ```bash
+python -m pip install --no-build-isolation ./gaussiansplatting/submodules/simple-knn
 bash script/build_dara_strict.sh
-export PYTHONPATH="$PWD/gaussiansplatting/submodules/diff-gaussian-rasterization:$PWD${PYTHONPATH:+:$PYTHONPATH}"
 ```
+
+See the [migration guide](docs/SERVER_MIGRATION.md) for the reference environment, CPU checks, and data layout.
 
 Place the pretrained models at the paths declared in [the paper configuration](configs/dara_paper.yaml).
 

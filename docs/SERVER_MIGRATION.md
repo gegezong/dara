@@ -207,43 +207,53 @@ PY
 
 ## 5. 配置 Python 并构建 CUDA 扩展
 
-以下安装命令以旧服务器 Ramen 预检查使用的 Python 3.11、PyTorch 2.5.1+cu118 和 xFormers 0.0.29.post1 为基准。需要 Conda、Git、可用于 CUDA 11.8 的 C/C++ 编译器。仅进行 CPU 分析时可完成 Python 安装和 CPU 测试后停止。PyTorch 和 xFormers 的安装包见官方索引。 [PyTorch 旧版本安装说明](https://pytorch.org/get-started/previous-versions/) · [xFormers CUDA 11.8 安装包索引](https://download.pytorch.org/whl/cu118/xformers/)
+### 创建或激活环境
+
+根目录 [environment.yml](../environment.yml) 定义 Conda 环境并安装 [requirements.txt](../requirements.txt)。依赖基准来自 Ramen 预检查和服务器上的 `dara_env`。本环境适用于 Linux x86-64 和 CPython 3.11。模型权重和数据仍通过第 2、3 节的目录接入。
+
+| 组件 | 参考版本 |
+| --- | --- |
+| Python | 3.11.15 |
+| PyTorch / torchvision | 2.5.1+cu118 / 0.20.1+cu118 |
+| xFormers | 0.0.29.post1，CUDA 11.8 wheel |
+| NumPy / SciPy / scikit-learn | 1.26.4 / 1.17.1 / 1.8.0 |
+| OpenCLIP / SAM | open-clip-torch 3.3.0 / Segment Anything 1.0，固定 Git 提交 |
+| PyMaxflow | 1.3.2 |
+| 参考 CUDA Toolkit / GCC | 11.8.89 / 11.4.0 |
+
+GPU 相关的 Python 包使用 PyTorch 官方 CUDA 11.8 wheel。 [PyTorch 旧版本安装说明](https://pytorch.org/get-started/previous-versions/) · [xFormers CUDA 11.8 安装包索引](https://download.pytorch.org/whl/cu118/xformers/)
 
 ~~~bash
-conda create -n dara python=3.11 pip setuptools wheel ninja -y
-conda activate dara
-
-python -m pip install --index-url https://download.pytorch.org/whl/cu118 \
-  torch==2.5.1 torchvision==0.20.1
-python -m pip install --no-deps --index-url https://download.pytorch.org/whl/cu118 \
-  xformers==0.0.29.post1
-python -m pip install \
-  numpy==1.26.4 scipy==1.17.1 scikit-learn==1.8.0 scikit-image==0.26.0 \
-  plyfile==1.1.3 opencv-python-headless==4.11.0.86 \
-  open-clip-torch==3.3.0 PyMaxflow==1.3.2 \
-  jaxtyping==0.3.9 matplotlib==3.10.9 OmegaConf==2.3.0 \
-  Pillow==12.1.1 PyYAML==6.0.3 tqdm==4.67.3 \
-  'git+https://github.com/facebookresearch/segment-anything.git@dca509fe793f601edb92606367a655c15ac00fdf'
+conda env create -f environment.yml
+conda activate dara_env
+cp -n .env.example .env
+source script/activate_dara.sh
 python -m pip check
 CUDA_VISIBLE_DEVICES="" python -m unittest discover -s tests -v
 ~~~
+
+在当前服务器可直接运行 `conda activate dara_env_env`。PyMaxflow 1.3.2 已装入该环境，CPU 图割可从环境内直接导入。已有兼容的 Python 3.11 虚拟环境时，也可以在项目根目录执行 `python -m pip install -r requirements.txt`。独立的 `gaussiansplatting/environment.yml` 属于重建子项目。论文配置使用 SAM ViT-H，早期使用 SAM2 的任务需另外配置 SAM2。
+
+[.env.example](../.env.example) 可复制为本机 `.env`，保存 CUDA Toolkit 路径和编译并行度。[`script/activate_dara.sh`](../script/activate_dara.sh) 负责加载本机设置，并优先从当前仓库加载 rasterizer。GPU 编号和计算能力按实际分配设置。Git 已忽略 `.env`。
+
+### 编译 CUDA 扩展
 
 有已预留的 NVIDIA GPU 后，在新服务器编译项目内的 rasterizer 和 `simple_knn`。设定实际 CUDA Toolkit 路径和物理 GPU 编号，这里以物理 GPU 0、Toolkit 11.8 为例。旧服务器编译产物与当时的 Python、PyTorch 和 CUDA 环境绑定，迁移时随当前环境重新构建。
 
 ~~~bash
 nvidia-smi
+source script/activate_dara.sh
 export CUDA_HOME=/usr/local/cuda-11.8
 "$CUDA_HOME/bin/nvcc" --version
 export CUDA_VISIBLE_DEVICES=0
 export TORCH_CUDA_ARCH_LIST="$(python -c 'import torch; a, b = torch.cuda.get_device_capability(0); print(f"{a}.{b}")')"
-export PYTHONPATH="$PWD/gaussiansplatting/submodules/diff-gaussian-rasterization:$PWD${PYTHONPATH:+:$PYTHONPATH}"
 
 python -m pip install --no-build-isolation ./gaussiansplatting/submodules/simple-knn
 bash script/build_dara_strict.sh
-python -c 'from simple_knn._C import distCUDA2; from utils.dara_artifacts import local_extension_info; print(local_extension_info()["path"])'
+python -c 'import torch; from simple_knn._C import distCUDA2; from utils.dara_artifacts import local_extension_info; print(local_extension_info()["path"])'
 ~~~
 
-`nvidia-smi` 检查 GPU 和驱动，`nvcc --version` 确认工具链。换用 CUDA 11.8 工具链不支持的 GPU 时，需按新卡的支持范围确定 Toolkit、PyTorch 和 xFormers 的兼容组合，并重新构建。新终端中运行实验前，重新激活 `dara` 并按上面的命令设定 `CUDA_VISIBLE_DEVICES` 和 `PYTHONPATH`。
+`nvidia-smi` 检查 GPU 和驱动，`nvcc --version` 确认工具链。换用 CUDA 11.8 工具链不支持的 GPU 时，需按新卡的支持范围确定 Toolkit、PyTorch 和 xFormers 的兼容组合，并重新构建。新终端中运行实验前，进入项目根目录，激活环境并运行 `source script/activate_dara.sh`。GPU 任务按实际分配设置 `CUDA_VISIBLE_DEVICES`。
 
 ## 6. 用 Ramen 验证新服务器
 
