@@ -1,0 +1,5 @@
+scene,reference_views,evaluation_views,unique_text_queries,query_view_pairs,annotated_object_records,annotated_query_view_objects,annotated_object_instances,original_gaussian_primitives,support_filter_triggered,support_expected_retained_gaussians,support_actual_retained_gaussians,opengaussian_gt_available,opengaussian_gt_views,opengaussian_gt_query_view_pairs
+figurines,299,4,21,56,57,56,,614510,True,307255,,False,0,0
+ramen,131,7,14,71,80,71,,583990,True,291995,,False,0,0
+teatime,177,6,14,59,62,59,,1964241,True,982121,,False,0,0
+waldo_kitchen,187,5,18,22,29,22,,1670589,True,835295,,False,0,0

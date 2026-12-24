@@ -1,0 +1,889 @@
+{
+  "schema": "dara_r2_6_scene_statistics_v1",
+  "generated_by": "script/r2_6_scene_statistics.py",
+  "device": "cpu",
+  "feature_inference_started": false,
+  "protocol": {
+    "scannet_class_sets": {
+      "19": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        16,
+        24,
+        28,
+        33,
+        34,
+        36
+      ],
+      "15": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        16,
+        33,
+        34
+      ],
+      "10": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        33
+      ]
+    },
+    "opacity_ignore_threshold": 0.1,
+    "support_filter_threshold": 400000,
+    "support_filter_discard_ratio": 0.5,
+    "lerf_annotation_loader": "clip_utils/lerf.py::load_gt_lerfdata",
+    "scannet_protocol": "utils/dara_scannet.py::protocol_scores"
+  },
+  "manuscript_display_scene_check": {
+    "status": "unverified",
+    "requested_scene": "scene0347_00",
+    "current_inventory_order": [
+      "scene0000_00",
+      "scene0062_00",
+      "scene0070_00",
+      "scene0097_00",
+      "scene0140_00",
+      "scene0200_00",
+      "scene0347_00",
+      "scene0400_00",
+      "scene0590_00",
+      "scene0645_00"
+    ],
+    "current_order_position_one_based": 7,
+    "current_order_fifth_scene": "scene0140_00",
+    "reason": "Local audit and inventory files provide the ten-scene list but no figure/table metadata proving a separate manuscript display order."
+  },
+  "lerf": [
+    {
+      "dataset": "LERF-OVS",
+      "scene": "figurines",
+      "reference_views": 299,
+      "evaluation_views": 4,
+      "unique_text_queries": 21,
+      "unique_text_query_names": [
+        "bag",
+        "green apple",
+        "green toy chair",
+        "jake",
+        "miffy",
+        "old camera",
+        "pikachu",
+        "pink ice cream",
+        "pirate hat",
+        "porcelain hand",
+        "pumpkin",
+        "red apple",
+        "red toy chair",
+        "rubber duck with buoy",
+        "rubber duck with hat",
+        "rubics cube",
+        "spatula",
+        "tesla door handle",
+        "toy cat statue",
+        "toy elephant",
+        "waldo"
+      ],
+      "query_view_pairs": 56,
+      "annotated_object_records": 57,
+      "annotated_query_view_objects": 56,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "per-view LabelMe object records are reported. No cross-view instance IDs are available. The group field is not used as a cross-view identity.",
+      "per_view_group_counts": 57,
+      "repeated_category_views": [
+        {
+          "view": "frame_00195",
+          "categories": [
+            "pink ice cream"
+          ],
+          "polygon_counts": {
+            "pink ice cream": 2
+          }
+        }
+      ],
+      "original_gaussian_primitives": 614510,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": true,
+      "support_expected_retained_gaussians": 307255,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "opengaussian_gt_available": false,
+      "opengaussian_gt_views": 0,
+      "opengaussian_gt_query_view_pairs": 0,
+      "labelme_protocol": "LERF-OVS LabelMe polygons",
+      "opengaussian_protocol": "N/A",
+      "source_files": {
+        "reference_image_directory": "dataset/lerf_ovs/figurines/images",
+        "annotation_directory": "dataset/lerf_ovs/label/figurines",
+        "source_ply": "dataset/lerf_ovs/figurines/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "annotation_files": [
+          "dataset/lerf_ovs/label/figurines/frame_00041.json",
+          "dataset/lerf_ovs/label/figurines/frame_00105.json",
+          "dataset/lerf_ovs/label/figurines/frame_00152.json",
+          "dataset/lerf_ovs/label/figurines/frame_00195.json"
+        ]
+      },
+      "source_sha256": {
+        "source_ply": "0cbf033e4cd85d8a4ccec95542a648dfdf915d3ade039bb2f0f2814d33d430ea",
+        "annotation_files": {
+          "dataset/lerf_ovs/label/figurines/frame_00041.json": "0511a663bee01558620ff15da6dc66d9e13e0139762407de709861d6cb51853a",
+          "dataset/lerf_ovs/label/figurines/frame_00105.json": "81f2a856e08c089e1be73fc467523850e9f9900049d66ceabd662ec322937e6b",
+          "dataset/lerf_ovs/label/figurines/frame_00152.json": "054d6ebd43f0fade9933c8cb309f4beb33ba3953b4cf136df306d26a42c549fb",
+          "dataset/lerf_ovs/label/figurines/frame_00195.json": "7e5fa1b81394c783fcb53382b2a6af664d8899ae18ad876fcdaafe1a671a3beb"
+        }
+      }
+    },
+    {
+      "dataset": "LERF-OVS",
+      "scene": "ramen",
+      "reference_views": 131,
+      "evaluation_views": 7,
+      "unique_text_queries": 14,
+      "unique_text_query_names": [
+        "bowl",
+        "chopsticks",
+        "corn",
+        "egg",
+        "glass of water",
+        "hand",
+        "kamaboko",
+        "napkin",
+        "nori",
+        "onion segments",
+        "plate",
+        "sake cup",
+        "spoon",
+        "wavy noodles"
+      ],
+      "query_view_pairs": 71,
+      "annotated_object_records": 80,
+      "annotated_query_view_objects": 71,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "per-view LabelMe object records are reported. No cross-view instance IDs are available. The group field is not used as a cross-view identity.",
+      "per_view_group_counts": 38,
+      "repeated_category_views": [
+        {
+          "view": "frame_00065",
+          "categories": [
+            "napkin"
+          ],
+          "polygon_counts": {
+            "napkin": 2
+          }
+        },
+        {
+          "view": "frame_00081",
+          "categories": [
+            "bowl",
+            "napkin",
+            "plate",
+            "sake cup"
+          ],
+          "polygon_counts": {
+            "bowl": 2,
+            "napkin": 2,
+            "plate": 2,
+            "sake cup": 2
+          }
+        },
+        {
+          "view": "frame_00128",
+          "categories": [
+            "bowl",
+            "plate",
+            "sake cup",
+            "spoon"
+          ],
+          "polygon_counts": {
+            "bowl": 2,
+            "plate": 2,
+            "sake cup": 2,
+            "spoon": 2
+          }
+        }
+      ],
+      "original_gaussian_primitives": 583990,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": true,
+      "support_expected_retained_gaussians": 291995,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "opengaussian_gt_available": false,
+      "opengaussian_gt_views": 0,
+      "opengaussian_gt_query_view_pairs": 0,
+      "labelme_protocol": "LERF-OVS LabelMe polygons",
+      "opengaussian_protocol": "N/A",
+      "source_files": {
+        "reference_image_directory": "dataset/lerf_ovs/ramen/images",
+        "annotation_directory": "dataset/lerf_ovs/label/ramen",
+        "source_ply": "dataset/lerf_ovs/ramen/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "annotation_files": [
+          "dataset/lerf_ovs/label/ramen/frame_00006.json",
+          "dataset/lerf_ovs/label/ramen/frame_00024.json",
+          "dataset/lerf_ovs/label/ramen/frame_00060.json",
+          "dataset/lerf_ovs/label/ramen/frame_00065.json",
+          "dataset/lerf_ovs/label/ramen/frame_00081.json",
+          "dataset/lerf_ovs/label/ramen/frame_00119.json",
+          "dataset/lerf_ovs/label/ramen/frame_00128.json"
+        ]
+      },
+      "source_sha256": {
+        "source_ply": "3a1498eca767928172728aa45fa69b5fb6e577ea02a18ea1141b139a76d346ae",
+        "annotation_files": {
+          "dataset/lerf_ovs/label/ramen/frame_00006.json": "014168dc3df90385473efa1cc773d4978ec5e68834d618a85764770cb9e50c6c",
+          "dataset/lerf_ovs/label/ramen/frame_00024.json": "235ba8e4235d41e98e7ec75077999602ecec8afcd5318e2af345b50ad490a074",
+          "dataset/lerf_ovs/label/ramen/frame_00060.json": "1f4a4c2d5fc2768397301c5aa4fd975fe8125f44538e45a07b0f847ea225c854",
+          "dataset/lerf_ovs/label/ramen/frame_00065.json": "6ef6ecc8e202ca641605a68981413bd6365e1598c9e6801224578b7459b52f76",
+          "dataset/lerf_ovs/label/ramen/frame_00081.json": "c89454c750fa7ce57e5421e54f80d0fd396e3a0d836cf836165ee9fa20d8d1b9",
+          "dataset/lerf_ovs/label/ramen/frame_00119.json": "fba1938cac04d46711cf40b42bf8db556ebd92cf5a4333d53035aea9a45e92c7",
+          "dataset/lerf_ovs/label/ramen/frame_00128.json": "34abc343bc7ded19324117487bd2b28fcec1f7845d56e6176152ce70653ab264"
+        }
+      }
+    },
+    {
+      "dataset": "LERF-OVS",
+      "scene": "teatime",
+      "reference_views": 177,
+      "evaluation_views": 6,
+      "unique_text_queries": 14,
+      "unique_text_query_names": [
+        "apple",
+        "bag of cookies",
+        "bear nose",
+        "coffee",
+        "coffee mug",
+        "dall-e brand",
+        "hooves",
+        "paper napkin",
+        "plate",
+        "sheep",
+        "stuffed bear",
+        "tea in a glass",
+        "three cookies",
+        "yellow pouf"
+      ],
+      "query_view_pairs": 59,
+      "annotated_object_records": 62,
+      "annotated_query_view_objects": 59,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "per-view LabelMe object records are reported. No cross-view instance IDs are available. The group field is not used as a cross-view identity.",
+      "per_view_group_counts": 13,
+      "repeated_category_views": [
+        {
+          "view": "frame_00043",
+          "categories": [
+            "hooves",
+            "three cookies"
+          ],
+          "polygon_counts": {
+            "hooves": 3,
+            "three cookies": 2
+          }
+        }
+      ],
+      "original_gaussian_primitives": 1964241,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": true,
+      "support_expected_retained_gaussians": 982121,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "opengaussian_gt_available": false,
+      "opengaussian_gt_views": 0,
+      "opengaussian_gt_query_view_pairs": 0,
+      "labelme_protocol": "LERF-OVS LabelMe polygons",
+      "opengaussian_protocol": "N/A",
+      "source_files": {
+        "reference_image_directory": "dataset/lerf_ovs/teatime/images",
+        "annotation_directory": "dataset/lerf_ovs/label/teatime",
+        "source_ply": "dataset/lerf_ovs/teatime/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "annotation_files": [
+          "dataset/lerf_ovs/label/teatime/frame_00002.json",
+          "dataset/lerf_ovs/label/teatime/frame_00025.json",
+          "dataset/lerf_ovs/label/teatime/frame_00043.json",
+          "dataset/lerf_ovs/label/teatime/frame_00107.json",
+          "dataset/lerf_ovs/label/teatime/frame_00129.json",
+          "dataset/lerf_ovs/label/teatime/frame_00140.json"
+        ]
+      },
+      "source_sha256": {
+        "source_ply": "60a090f916d50272d9b49194ab90cce53232284c917030c67a2243dd3554dfb9",
+        "annotation_files": {
+          "dataset/lerf_ovs/label/teatime/frame_00002.json": "560c32aae11937f5bd52d8416314c8383e8dddc7f859b05a45db8d3a1820d21b",
+          "dataset/lerf_ovs/label/teatime/frame_00025.json": "e9e57e2e21699e06dd842019dd4509b7a4da7b927f2ca431c6bfbbff9ffa8831",
+          "dataset/lerf_ovs/label/teatime/frame_00043.json": "8110dfab2f8cc2778d52f6985c1c2eafd17a80a7758a8ccf5067a8b5d5edc0ec",
+          "dataset/lerf_ovs/label/teatime/frame_00107.json": "da9049baf22b223f23716493203ca217623ba63d463a37fbe97fb8aff64ae3ac",
+          "dataset/lerf_ovs/label/teatime/frame_00129.json": "01c499cbfb47a0ed0659700740efef703d3599024e447d0bd1e42ce73e75d8b1",
+          "dataset/lerf_ovs/label/teatime/frame_00140.json": "d290e3e334a7720812c8d48ecd8198c98b9d85b9d2c225ce3432e8a97fc39013"
+        }
+      }
+    },
+    {
+      "dataset": "LERF-OVS",
+      "scene": "waldo_kitchen",
+      "reference_views": 187,
+      "evaluation_views": 5,
+      "unique_text_queries": 18,
+      "unique_text_query_names": [
+        "Stainless steel pots",
+        "cabinet",
+        "dark cup",
+        "frog cup",
+        "ketchup",
+        "knife",
+        "ottolenghi",
+        "plastic ladle",
+        "plate",
+        "pot",
+        "pour-over vessel",
+        "red cup",
+        "refrigerator",
+        "sink",
+        "spatula",
+        "spoon",
+        "toaster",
+        "yellow desk"
+      ],
+      "query_view_pairs": 22,
+      "annotated_object_records": 29,
+      "annotated_query_view_objects": 22,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "per-view LabelMe object records are reported. No cross-view instance IDs are available. The group field is not used as a cross-view identity.",
+      "per_view_group_counts": 27,
+      "repeated_category_views": [
+        {
+          "view": "frame_00053",
+          "categories": [
+            "knife"
+          ],
+          "polygon_counts": {
+            "knife": 3
+          }
+        },
+        {
+          "view": "frame_00089",
+          "categories": [
+            "knife"
+          ],
+          "polygon_counts": {
+            "knife": 5
+          }
+        },
+        {
+          "view": "frame_00140",
+          "categories": [
+            "spoon"
+          ],
+          "polygon_counts": {
+            "spoon": 2
+          }
+        }
+      ],
+      "original_gaussian_primitives": 1670589,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": true,
+      "support_expected_retained_gaussians": 835295,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "opengaussian_gt_available": false,
+      "opengaussian_gt_views": 0,
+      "opengaussian_gt_query_view_pairs": 0,
+      "labelme_protocol": "LERF-OVS LabelMe polygons",
+      "opengaussian_protocol": "N/A",
+      "source_files": {
+        "reference_image_directory": "dataset/lerf_ovs/waldo_kitchen/images",
+        "annotation_directory": "dataset/lerf_ovs/label/waldo_kitchen",
+        "source_ply": "dataset/lerf_ovs/waldo_kitchen/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "annotation_files": [
+          "dataset/lerf_ovs/label/waldo_kitchen/frame_00053.json",
+          "dataset/lerf_ovs/label/waldo_kitchen/frame_00066.json",
+          "dataset/lerf_ovs/label/waldo_kitchen/frame_00089.json",
+          "dataset/lerf_ovs/label/waldo_kitchen/frame_00140.json",
+          "dataset/lerf_ovs/label/waldo_kitchen/frame_00154.json"
+        ]
+      },
+      "source_sha256": {
+        "source_ply": "e6d56d31c607ab24ab4a6ba72678a8ec96997d2df33205a5bd3f3598648cb7a6",
+        "annotation_files": {
+          "dataset/lerf_ovs/label/waldo_kitchen/frame_00053.json": "b25703d0d3ce98a65159cc61413f67b35cc82ce002fe9629238fe914a56074c7",
+          "dataset/lerf_ovs/label/waldo_kitchen/frame_00066.json": "434054f1213f0ad85b35954e366f22baa1497c4d8d9d1d450b2abf98b5da2a08",
+          "dataset/lerf_ovs/label/waldo_kitchen/frame_00089.json": "19406da78f90a07c736bd6fa8139b1040467af8db1b5c3539c0a8ad5a0b3fee0",
+          "dataset/lerf_ovs/label/waldo_kitchen/frame_00140.json": "150a9b649e73b6ed5c8f5e1deb99478d811d00008a89c449a1069c1cc33a364c",
+          "dataset/lerf_ovs/label/waldo_kitchen/frame_00154.json": "416a90993ae86dd068f2f7a9438497f3488a821d75ed875bffd7644e958f416a"
+        }
+      }
+    }
+  ],
+  "scannet": [
+    {
+      "dataset": "ScanNet-v2",
+      "scene": "scene0000_00",
+      "reference_views": 279,
+      "test_views": 279,
+      "train_test_view_overlap": 279,
+      "original_point_cloud_points": 81369,
+      "original_gaussian_primitives": 81369,
+      "opacity_lt_0_1_gaussians": 26023,
+      "opacity_threshold": 0.1,
+      "valid_points_19_class": 40931,
+      "valid_points_15_class": 39981,
+      "valid_points_10_class": 27418,
+      "candidate_classes_19": 19,
+      "candidate_classes_15": 15,
+      "candidate_classes_10": 10,
+      "present_classes_19": 14,
+      "present_classes_15": 13,
+      "present_classes_10": 8,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "N/A: no raw aggregation/instance annotation file is present",
+      "point_gt_gaussian_xyz_order_exact": true,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": false,
+      "support_expected_retained_gaussians": 81369,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "protocol": "GT labels are mapped to each class set, opacity is sigmoid(raw opacity), opacity < 0.1 and labels outside the selected class set are ignored.",
+      "source_files": {
+        "transforms_train": "dataset/scannet/scene0000_00/transforms_train.json",
+        "transforms_test": "dataset/scannet/scene0000_00/transforms_test.json",
+        "original_points": "dataset/scannet/scene0000_00/points3d.ply",
+        "gaussian_ply": "dataset/scannet/scene0000_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "semantic_gt_ply": "dataset/scannet/scene0000_00/scene0000_00_vh_clean_2.labels.ply"
+      },
+      "source_sha256": {
+        "transforms_train": "b4444038d467c5e5552ab278794ee7ff0f58ee24b0af15653f2d807a2c307f02",
+        "transforms_test": "b4444038d467c5e5552ab278794ee7ff0f58ee24b0af15653f2d807a2c307f02",
+        "original_points": "222dbe3e7518f5e3260f0feef08c260b9c3e89cb7cecdf20c553368001f998c8",
+        "gaussian_ply": "5e08637e8a91983d702a65c2d99ff2962581a5e80a49e13c6d614948ff1816f7",
+        "semantic_gt_ply": "491607d59b85140081b70d6b4d53a319e74616cbd5b00c66c6b65b7b04de7ba9"
+      }
+    },
+    {
+      "dataset": "ScanNet-v2",
+      "scene": "scene0062_00",
+      "reference_views": 37,
+      "test_views": 37,
+      "train_test_view_overlap": 37,
+      "original_point_cloud_points": 51610,
+      "original_gaussian_primitives": 51610,
+      "opacity_lt_0_1_gaussians": 11921,
+      "opacity_threshold": 0.1,
+      "valid_points_19_class": 34691,
+      "valid_points_15_class": 34691,
+      "valid_points_10_class": 31973,
+      "candidate_classes_19": 19,
+      "candidate_classes_15": 15,
+      "candidate_classes_10": 10,
+      "present_classes_19": 6,
+      "present_classes_15": 6,
+      "present_classes_10": 4,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "N/A: no raw aggregation/instance annotation file is present",
+      "point_gt_gaussian_xyz_order_exact": true,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": false,
+      "support_expected_retained_gaussians": 51610,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "protocol": "GT labels are mapped to each class set, opacity is sigmoid(raw opacity), opacity < 0.1 and labels outside the selected class set are ignored.",
+      "source_files": {
+        "transforms_train": "dataset/scannet/scene0062_00/transforms_train.json",
+        "transforms_test": "dataset/scannet/scene0062_00/transforms_test.json",
+        "original_points": "dataset/scannet/scene0062_00/points3d.ply",
+        "gaussian_ply": "dataset/scannet/scene0062_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "semantic_gt_ply": "dataset/scannet/scene0062_00/scene0062_00_vh_clean_2.labels.ply"
+      },
+      "source_sha256": {
+        "transforms_train": "9a034c7d116e34c5a2757664a9cab02fa11735416f589d3e2eb46204248e109e",
+        "transforms_test": "9a034c7d116e34c5a2757664a9cab02fa11735416f589d3e2eb46204248e109e",
+        "original_points": "33d87d4135009ff8899d34195f075c55e952d1f6e2351ff26eacfa4bd6f9319e",
+        "gaussian_ply": "f113b071c2483905046403b90ff4c4b3cf7f67edc1bcfdcd85a8935f45027f45",
+        "semantic_gt_ply": "a52e318cd4c3b53a9dece4c54ac800f1263287ec26232c764d417e65bd9249cc"
+      }
+    },
+    {
+      "dataset": "ScanNet-v2",
+      "scene": "scene0070_00",
+      "reference_views": 67,
+      "test_views": 67,
+      "train_test_view_overlap": 67,
+      "original_point_cloud_points": 109380,
+      "original_gaussian_primitives": 109380,
+      "opacity_lt_0_1_gaussians": 31001,
+      "opacity_threshold": 0.1,
+      "valid_points_19_class": 60155,
+      "valid_points_15_class": 58526,
+      "valid_points_10_class": 39788,
+      "candidate_classes_19": 19,
+      "candidate_classes_15": 15,
+      "candidate_classes_10": 10,
+      "present_classes_19": 9,
+      "present_classes_15": 8,
+      "present_classes_10": 6,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "N/A: no raw aggregation/instance annotation file is present",
+      "point_gt_gaussian_xyz_order_exact": true,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": false,
+      "support_expected_retained_gaussians": 109380,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "protocol": "GT labels are mapped to each class set, opacity is sigmoid(raw opacity), opacity < 0.1 and labels outside the selected class set are ignored.",
+      "source_files": {
+        "transforms_train": "dataset/scannet/scene0070_00/transforms_train.json",
+        "transforms_test": "dataset/scannet/scene0070_00/transforms_test.json",
+        "original_points": "dataset/scannet/scene0070_00/points3d.ply",
+        "gaussian_ply": "dataset/scannet/scene0070_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "semantic_gt_ply": "dataset/scannet/scene0070_00/scene0070_00_vh_clean_2.labels.ply"
+      },
+      "source_sha256": {
+        "transforms_train": "3340a4bc700e36c339769de9933777ce5716113c7bd647fcd2f0836acb742bac",
+        "transforms_test": "3340a4bc700e36c339769de9933777ce5716113c7bd647fcd2f0836acb742bac",
+        "original_points": "6462b0c25952defd88be4aa1ddb2be7cb8e752243bf5f6c238ed82c3ef18a6db",
+        "gaussian_ply": "1ef4c138148a3a3aa259ef54dd33159bd05fcdb18f6926878d6895c3a37f4832",
+        "semantic_gt_ply": "2daad2157006dd9f67cb181d022a91b3daf5f937af1d65a56772d995248d270a"
+      }
+    },
+    {
+      "dataset": "ScanNet-v2",
+      "scene": "scene0097_00",
+      "reference_views": 38,
+      "test_views": 38,
+      "train_test_view_overlap": 38,
+      "original_point_cloud_points": 72007,
+      "original_gaussian_primitives": 72007,
+      "opacity_lt_0_1_gaussians": 12498,
+      "opacity_threshold": 0.1,
+      "valid_points_19_class": 51309,
+      "valid_points_15_class": 47956,
+      "valid_points_10_class": 38684,
+      "candidate_classes_19": 19,
+      "candidate_classes_15": 15,
+      "candidate_classes_10": 10,
+      "present_classes_19": 7,
+      "present_classes_15": 6,
+      "present_classes_10": 3,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "N/A: no raw aggregation/instance annotation file is present",
+      "point_gt_gaussian_xyz_order_exact": true,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": false,
+      "support_expected_retained_gaussians": 72007,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "protocol": "GT labels are mapped to each class set, opacity is sigmoid(raw opacity), opacity < 0.1 and labels outside the selected class set are ignored.",
+      "source_files": {
+        "transforms_train": "dataset/scannet/scene0097_00/transforms_train.json",
+        "transforms_test": "dataset/scannet/scene0097_00/transforms_test.json",
+        "original_points": "dataset/scannet/scene0097_00/points3d.ply",
+        "gaussian_ply": "dataset/scannet/scene0097_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "semantic_gt_ply": "dataset/scannet/scene0097_00/scene0097_00_vh_clean_2.labels.ply"
+      },
+      "source_sha256": {
+        "transforms_train": "827a54c63a8f6b465f18cc7a966b239091f2471d93359516af827f48fbc12e8f",
+        "transforms_test": "827a54c63a8f6b465f18cc7a966b239091f2471d93359516af827f48fbc12e8f",
+        "original_points": "91b6c88533a9e583c07d2ac921d4f626e62f9769997768eb200d9704d8ec2eb0",
+        "gaussian_ply": "7010d1fac6bc0d1c430c19f86d39b596c614a3cad3081f46c7a69270ab046f74",
+        "semantic_gt_ply": "3a0aa4656034dcba2458c569e9e7773e6c07c2e061cd8045c6decd57a797d319"
+      }
+    },
+    {
+      "dataset": "ScanNet-v2",
+      "scene": "scene0140_00",
+      "reference_views": 215,
+      "test_views": 215,
+      "train_test_view_overlap": 215,
+      "original_point_cloud_points": 372941,
+      "original_gaussian_primitives": 372941,
+      "opacity_lt_0_1_gaussians": 112629,
+      "opacity_threshold": 0.1,
+      "valid_points_19_class": 220973,
+      "valid_points_15_class": 219270,
+      "valid_points_10_class": 214389,
+      "candidate_classes_19": 19,
+      "candidate_classes_15": 15,
+      "candidate_classes_10": 10,
+      "present_classes_19": 8,
+      "present_classes_15": 7,
+      "present_classes_10": 6,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "N/A: no raw aggregation/instance annotation file is present",
+      "point_gt_gaussian_xyz_order_exact": true,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": false,
+      "support_expected_retained_gaussians": 372941,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "protocol": "GT labels are mapped to each class set, opacity is sigmoid(raw opacity), opacity < 0.1 and labels outside the selected class set are ignored.",
+      "source_files": {
+        "transforms_train": "dataset/scannet/scene0140_00/transforms_train.json",
+        "transforms_test": "dataset/scannet/scene0140_00/transforms_test.json",
+        "original_points": "dataset/scannet/scene0140_00/points3d.ply",
+        "gaussian_ply": "dataset/scannet/scene0140_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "semantic_gt_ply": "dataset/scannet/scene0140_00/scene0140_00_vh_clean_2.labels.ply"
+      },
+      "source_sha256": {
+        "transforms_train": "29ed634c02d405fef8f2853ce3e737c34a0fee4cb221fef12f656fb78f87df4e",
+        "transforms_test": "29ed634c02d405fef8f2853ce3e737c34a0fee4cb221fef12f656fb78f87df4e",
+        "original_points": "6d32b5084d0904214f97e3e67e837ee78fe9f43ea9f464cd24a472303c889f42",
+        "gaussian_ply": "14c42ac6bf453ee6505b65411fb7c77477858b137e00a3d636a59527485a5b84",
+        "semantic_gt_ply": "1bea3b4104aa6fb46f4e08559cacea9dfda8bc544ffcee18c4b180d5e00bfc94"
+      }
+    },
+    {
+      "dataset": "ScanNet-v2",
+      "scene": "scene0200_00",
+      "reference_views": 56,
+      "test_views": 56,
+      "train_test_view_overlap": 56,
+      "original_point_cloud_points": 83291,
+      "original_gaussian_primitives": 83291,
+      "opacity_lt_0_1_gaussians": 20441,
+      "opacity_threshold": 0.1,
+      "valid_points_19_class": 55460,
+      "valid_points_15_class": 55460,
+      "valid_points_10_class": 49624,
+      "candidate_classes_19": 19,
+      "candidate_classes_15": 15,
+      "candidate_classes_10": 10,
+      "present_classes_19": 8,
+      "present_classes_15": 8,
+      "present_classes_10": 6,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "N/A: no raw aggregation/instance annotation file is present",
+      "point_gt_gaussian_xyz_order_exact": true,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": false,
+      "support_expected_retained_gaussians": 83291,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "protocol": "GT labels are mapped to each class set, opacity is sigmoid(raw opacity), opacity < 0.1 and labels outside the selected class set are ignored.",
+      "source_files": {
+        "transforms_train": "dataset/scannet/scene0200_00/transforms_train.json",
+        "transforms_test": "dataset/scannet/scene0200_00/transforms_test.json",
+        "original_points": "dataset/scannet/scene0200_00/points3d.ply",
+        "gaussian_ply": "dataset/scannet/scene0200_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "semantic_gt_ply": "dataset/scannet/scene0200_00/scene0200_00_vh_clean_2.labels.ply"
+      },
+      "source_sha256": {
+        "transforms_train": "2486c9d545107790005ec632107642a6448d2e6a55b75b9a8160b2444a4b27c4",
+        "transforms_test": "2486c9d545107790005ec632107642a6448d2e6a55b75b9a8160b2444a4b27c4",
+        "original_points": "f6f7a31142a58090ab01ac7e61ef19226aa8e72acc670181bc62d056a9c91c9a",
+        "gaussian_ply": "3b7e84a9d8d73a000733987048ae51dbb97274861b7a3075ae5936315a115ea5",
+        "semantic_gt_ply": "20ea5b2afeb18de89ed9461829babcf59d1e02d5e8408e94f33c0f9e493afedc"
+      }
+    },
+    {
+      "dataset": "ScanNet-v2",
+      "scene": "scene0347_00",
+      "reference_views": 54,
+      "test_views": 54,
+      "train_test_view_overlap": 54,
+      "original_point_cloud_points": 67984,
+      "original_gaussian_primitives": 67984,
+      "opacity_lt_0_1_gaussians": 14110,
+      "opacity_threshold": 0.1,
+      "valid_points_19_class": 41769,
+      "valid_points_15_class": 38424,
+      "valid_points_10_class": 26049,
+      "candidate_classes_19": 19,
+      "candidate_classes_15": 15,
+      "candidate_classes_10": 10,
+      "present_classes_19": 7,
+      "present_classes_15": 6,
+      "present_classes_10": 3,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "N/A: no raw aggregation/instance annotation file is present",
+      "point_gt_gaussian_xyz_order_exact": true,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": false,
+      "support_expected_retained_gaussians": 67984,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "protocol": "GT labels are mapped to each class set, opacity is sigmoid(raw opacity), opacity < 0.1 and labels outside the selected class set are ignored.",
+      "source_files": {
+        "transforms_train": "dataset/scannet/scene0347_00/transforms_train.json",
+        "transforms_test": "dataset/scannet/scene0347_00/transforms_test.json",
+        "original_points": "dataset/scannet/scene0347_00/points3d.ply",
+        "gaussian_ply": "dataset/scannet/scene0347_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "semantic_gt_ply": "dataset/scannet/scene0347_00/scene0347_00_vh_clean_2.labels.ply"
+      },
+      "source_sha256": {
+        "transforms_train": "2f6804925ae3df1feb4515958f6aa64cb2dfb1a2b186e79bcdd2b4b499c09dd9",
+        "transforms_test": "2f6804925ae3df1feb4515958f6aa64cb2dfb1a2b186e79bcdd2b4b499c09dd9",
+        "original_points": "12e32557fb8454541565a9e206754a9b9eb66cef5901ba73a7cd9182c0427081",
+        "gaussian_ply": "82d55ac21cb10a8d0b06cc1d7afc3c3940e31fe6892b6ac213a8e706d6625c34",
+        "semantic_gt_ply": "e860d0a9b9903c8c5dcb8f8a3f215abf39462043afd9a5cefcd7f4bfa8800b4d"
+      }
+    },
+    {
+      "dataset": "ScanNet-v2",
+      "scene": "scene0400_00",
+      "reference_views": 64,
+      "test_views": 64,
+      "train_test_view_overlap": 64,
+      "original_point_cloud_points": 155959,
+      "original_gaussian_primitives": 155959,
+      "opacity_lt_0_1_gaussians": 47405,
+      "opacity_threshold": 0.1,
+      "valid_points_19_class": 74599,
+      "valid_points_15_class": 74599,
+      "valid_points_10_class": 72003,
+      "candidate_classes_19": 19,
+      "candidate_classes_15": 15,
+      "candidate_classes_10": 10,
+      "present_classes_19": 7,
+      "present_classes_15": 7,
+      "present_classes_10": 6,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "N/A: no raw aggregation/instance annotation file is present",
+      "point_gt_gaussian_xyz_order_exact": true,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": false,
+      "support_expected_retained_gaussians": 155959,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "protocol": "GT labels are mapped to each class set, opacity is sigmoid(raw opacity), opacity < 0.1 and labels outside the selected class set are ignored.",
+      "source_files": {
+        "transforms_train": "dataset/scannet/scene0400_00/transforms_train.json",
+        "transforms_test": "dataset/scannet/scene0400_00/transforms_test.json",
+        "original_points": "dataset/scannet/scene0400_00/points3d.ply",
+        "gaussian_ply": "dataset/scannet/scene0400_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "semantic_gt_ply": "dataset/scannet/scene0400_00/scene0400_00_vh_clean_2.labels.ply"
+      },
+      "source_sha256": {
+        "transforms_train": "7f769c738cf29e76364e2fa956218e9d2265d4a1d63951f0e89c2cfacec40136",
+        "transforms_test": "7f769c738cf29e76364e2fa956218e9d2265d4a1d63951f0e89c2cfacec40136",
+        "original_points": "66dddcf7a9a58ddf2c0c56ea325cc646f5db7946e584621b2550176cc281aab3",
+        "gaussian_ply": "28ea89293d6c599fa983d3aa7f9091b8106ce0925b8348ff3971a430cdfb2db4",
+        "semantic_gt_ply": "9cf69bb253310a0b37c53a426dd875dd6fb682b35e10c937aaf531c6064654bd"
+      }
+    },
+    {
+      "dataset": "ScanNet-v2",
+      "scene": "scene0590_00",
+      "reference_views": 135,
+      "test_views": 135,
+      "train_test_view_overlap": 135,
+      "original_point_cloud_points": 222957,
+      "original_gaussian_primitives": 222957,
+      "opacity_lt_0_1_gaussians": 53498,
+      "opacity_threshold": 0.1,
+      "valid_points_19_class": 137299,
+      "valid_points_15_class": 132610,
+      "valid_points_10_class": 115429,
+      "candidate_classes_19": 19,
+      "candidate_classes_15": 15,
+      "candidate_classes_10": 10,
+      "present_classes_19": 14,
+      "present_classes_15": 12,
+      "present_classes_10": 7,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "N/A: no raw aggregation/instance annotation file is present",
+      "point_gt_gaussian_xyz_order_exact": true,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": false,
+      "support_expected_retained_gaussians": 222957,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "protocol": "GT labels are mapped to each class set, opacity is sigmoid(raw opacity), opacity < 0.1 and labels outside the selected class set are ignored.",
+      "source_files": {
+        "transforms_train": "dataset/scannet/scene0590_00/transforms_train.json",
+        "transforms_test": "dataset/scannet/scene0590_00/transforms_test.json",
+        "original_points": "dataset/scannet/scene0590_00/points3d.ply",
+        "gaussian_ply": "dataset/scannet/scene0590_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "semantic_gt_ply": "dataset/scannet/scene0590_00/scene0590_00_vh_clean_2.labels.ply"
+      },
+      "source_sha256": {
+        "transforms_train": "c11f380c7df583f2217577b016db366a321bc5a0a0fe0b9790166abf8bbc778b",
+        "transforms_test": "c11f380c7df583f2217577b016db366a321bc5a0a0fe0b9790166abf8bbc778b",
+        "original_points": "1400383ddfaad6117de51c8d913ecc5ea7084430d060aecaf1b0226b93cc61a2",
+        "gaussian_ply": "66be1e01c539ab6ffc1a0947ab37987a352fdfae2f4ea1b18cd8d8d953ddf2f1",
+        "semantic_gt_ply": "4d0cec1d735e19c0041a23f2c27fa95bdeb671f37b4700d34f06d4843a2f7cdf"
+      }
+    },
+    {
+      "dataset": "ScanNet-v2",
+      "scene": "scene0645_00",
+      "reference_views": 226,
+      "test_views": 226,
+      "train_test_view_overlap": 226,
+      "original_point_cloud_points": 352477,
+      "original_gaussian_primitives": 352477,
+      "opacity_lt_0_1_gaussians": 105101,
+      "opacity_threshold": 0.1,
+      "valid_points_19_class": 202416,
+      "valid_points_15_class": 196827,
+      "valid_points_10_class": 173244,
+      "candidate_classes_19": 19,
+      "candidate_classes_15": 15,
+      "candidate_classes_10": 10,
+      "present_classes_19": 16,
+      "present_classes_15": 13,
+      "present_classes_10": 9,
+      "annotated_object_instances": null,
+      "annotated_object_scope": "N/A: no raw aggregation/instance annotation file is present",
+      "point_gt_gaussian_xyz_order_exact": true,
+      "support_filter_threshold": 400000,
+      "support_filter_discard_ratio": 0.5,
+      "support_filter_triggered": false,
+      "support_expected_retained_gaussians": 352477,
+      "support_actual_retained_gaussians": null,
+      "support_actual_artifacts": [],
+      "protocol": "GT labels are mapped to each class set, opacity is sigmoid(raw opacity), opacity < 0.1 and labels outside the selected class set are ignored.",
+      "source_files": {
+        "transforms_train": "dataset/scannet/scene0645_00/transforms_train.json",
+        "transforms_test": "dataset/scannet/scene0645_00/transforms_test.json",
+        "original_points": "dataset/scannet/scene0645_00/points3d.ply",
+        "gaussian_ply": "dataset/scannet/scene0645_00/gs/point_cloud/iteration_30000/point_cloud.ply",
+        "semantic_gt_ply": "dataset/scannet/scene0645_00/scene0645_00_vh_clean_2.labels.ply"
+      },
+      "source_sha256": {
+        "transforms_train": "3f6e598bdc8e261b000cd3b4f1ee03e278162bf0c99df4e12643fd52bdf1f088",
+        "transforms_test": "3f6e598bdc8e261b000cd3b4f1ee03e278162bf0c99df4e12643fd52bdf1f088",
+        "original_points": "689a5915e08fa7e1a54889e81a75a02cbe3242c9e69356e4ae7638be415b5860",
+        "gaussian_ply": "877419056ccc629722546fe773e8039425d542eca1898b678e628ec7af3b51af",
+        "semantic_gt_ply": "83732343012802769820176fd912023759ff6dd967bdfa1d8587c39f73c31701"
+      }
+    }
+  ]
+}

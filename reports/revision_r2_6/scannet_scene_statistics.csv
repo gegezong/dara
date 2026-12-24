@@ -1,0 +1,11 @@
+scene,reference_views,test_views,train_test_view_overlap,original_point_cloud_points,original_gaussian_primitives,opacity_lt_0_1_gaussians,valid_points_19_class,valid_points_15_class,valid_points_10_class,candidate_classes_19,candidate_classes_15,candidate_classes_10,present_classes_19,present_classes_15,present_classes_10,annotated_object_instances,point_gt_gaussian_xyz_order_exact,support_filter_triggered,support_expected_retained_gaussians,support_actual_retained_gaussians
+scene0000_00,279,279,279,81369,81369,26023,40931,39981,27418,19,15,10,14,13,8,,True,False,81369,
+scene0062_00,37,37,37,51610,51610,11921,34691,34691,31973,19,15,10,6,6,4,,True,False,51610,
+scene0070_00,67,67,67,109380,109380,31001,60155,58526,39788,19,15,10,9,8,6,,True,False,109380,
+scene0097_00,38,38,38,72007,72007,12498,51309,47956,38684,19,15,10,7,6,3,,True,False,72007,
+scene0140_00,215,215,215,372941,372941,112629,220973,219270,214389,19,15,10,8,7,6,,True,False,372941,
+scene0200_00,56,56,56,83291,83291,20441,55460,55460,49624,19,15,10,8,8,6,,True,False,83291,
+scene0347_00,54,54,54,67984,67984,14110,41769,38424,26049,19,15,10,7,6,3,,True,False,67984,
+scene0400_00,64,64,64,155959,155959,47405,74599,74599,72003,19,15,10,7,7,6,,True,False,155959,
+scene0590_00,135,135,135,222957,222957,53498,137299,132610,115429,19,15,10,14,12,7,,True,False,222957,
+scene0645_00,226,226,226,352477,352477,105101,202416,196827,173244,19,15,10,16,13,9,,True,False,352477,
