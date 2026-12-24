@@ -42,16 +42,52 @@ python script/dara_paper.py evaluate \
 
 The commands assume that the required local scene assets and model files have already been placed according to the project configuration. The detailed server setup and experiment procedures are documented separately in [read_me.md](read_me.md).
 
-## Supported scene collections
+## Dataset access
 
-DARA is evaluated on reconstructed scenes from two complementary collections.
+DARA uses public scene collections and the corresponding reconstructed scene assets. Download the source data from the upstream projects, then place the extracted scene folders under the repository's dataset directory.
 
-| Collection | Scene content | Supported analysis |
-| --- | --- | --- |
-| LERF-OVS | Object-centric and indoor scenes with open-vocabulary annotations | Localization, 2D segmentation, 3D selection, and editing |
-| ScanNet-v2 | Indoor RGB-D reconstructions with semantic scene annotations | Scene-level semantic understanding and 3D evaluation |
+### LERF-OVS
 
-The LERF-OVS examples include figurines, ramen, teatime, and waldo_kitchen. ScanNet-v2 provides indoor scenes with reconstructed geometry, camera views, and language-aligned features.
+The four object-centric and indoor scenes used by DARA are figurines, ramen, teatime, and waldo_kitchen.
+
+- Download the expanded LERF scenes and COLMAP data from the [LangSplat dataset release](https://github.com/minghanqin/LangSplat#datasets).
+- The [OpenGaussian repository](https://github.com/yanmin-wu/OpenGaussian) also documents preprocessed LERF-OVS packages with images and language features.
+- Keep the scene names and reconstructed geometry together when organizing the files.
+
+The project expects the following high-level layout:
+
+~~~text
+dataset/lerf_ovs/
+├── <scene>/images/
+├── <scene>/sparse/0/
+├── <scene>/gs/
+└── label/<scene>/
+~~~
+
+The label directory contains the open-vocabulary annotations used by the evaluation utilities. The exact annotation and reconstruction package can vary with the upstream release.
+
+### ScanNet-v2
+
+ScanNet is distributed under its own terms of use.
+
+- Request access and follow the download instructions in the [official ScanNet repository](https://github.com/ScanNet/ScanNet).
+- For a prepared research layout containing scene reconstructions and language-aligned features, consult the [OpenGaussian data preparation instructions](https://github.com/yanmin-wu/OpenGaussian).
+- DARA uses the standard ScanNet scene naming convention and reads the RGB views, camera metadata, reconstructed geometry, semantic labels, and language-aligned features supplied by the selected release.
+
+The high-level layout is:
+
+~~~text
+dataset/scannet/
+└── <scene>/
+    ├── color/
+    ├── language_features/
+    ├── transforms_train.json
+    ├── transforms_test.json
+    ├── points3d.ply
+    └── gs/
+~~~
+
+After the assets are placed, the quick-start localization command can prepare a scene bundle and evaluate a text query.
 
 ## Qualitative results
 
