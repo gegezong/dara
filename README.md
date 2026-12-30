@@ -73,10 +73,14 @@ The project expects the following high-level layout:
 
 ~~~text
 dataset/lerf_ovs/
-├── <scene>/images/
-├── <scene>/sparse/0/
-├── <scene>/gs/
-└── label/<scene>/
+├── <scene>/
+│   ├── images/
+│   ├── gs/
+│   │   └── point_cloud/iteration_30000/point_cloud.ply
+│   └── sparse/
+└── label/
+    └── <scene>/
+        └── frame_*.json
 ~~~
 
 The label directory contains the open-vocabulary annotations used by the evaluation utilities. The exact annotation and reconstruction package can vary with the upstream release.

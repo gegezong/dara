@@ -442,7 +442,7 @@ def extract(args):
 
     model = build_segmentation_model(args)
 
-    # This is the official LUDVIG class used by demo_removal.py.
+    # This is the official LUDVIG removal class retained for compatibility.
     # Its constructor computes CLIP relevancy and graph-diffused 3D weights.
     extractor = CLIPDiffusionRemoval(
         gaussian=model.gaussian,

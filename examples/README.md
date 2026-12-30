@@ -66,7 +66,7 @@ python applications/dara/dara_palette_texture.py figurines "toy elephant" \
 
 ## Historical entrypoints
 
-The root-level `demo.py` and `demo_removal.py` are legacy LUDVIG-compatible
-scripts. They hard-code old scenes and old configuration files. They remain
-for reproducibility of the historical setup, but they are not the maintained
-examples and should not be used for new runs.
+The root-level `demo.py` is a legacy LUDVIG-compatible script. It hard-codes
+an old scene and old configuration files. It remains for reproducibility of
+the historical setup, but it is not a maintained example and should not be
+used for new runs.
