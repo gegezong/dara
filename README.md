@@ -39,7 +39,7 @@ python script/dara_paper.py evaluate \
   --out "$run/localization"
 ~~~
 
-The commands assume that the required local scene assets and model files have already been placed according to the project configuration. Detailed private experiment records are maintained in the companion [little_paper repository](https://github.com/gegezong/little_paper).
+The commands assume that the required local scene assets and model files have already been placed according to the project configuration.
 
 ## Four maintained examples
 
@@ -116,7 +116,7 @@ After the assets are placed, the quick-start localization command can prepare a 
 
 ### Scene editing
 
-![DARA scene editing results](pictures/Object_edit.png)
+<img src="pictures/Object_edit.png" alt="DARA scene editing results" width="70%">
 
 ## Project scope
 
