@@ -1,0 +1,11 @@
+dst_dir: logs/ScanNet
+prune_gaussians: .50
+dara:
+  ray_gate: false
+  core_gate: false
+  ray_threshold: 0.10
+  core_coverage: 0.80
+apply_pca: True
+l2norm_pca: True
+feature:
+  name: predictors.scannet.ScanNetDataset

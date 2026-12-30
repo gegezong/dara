@@ -1,0 +1,39 @@
+models:
+  dino: dinov2_vitg14_reg
+  dino_ckpt: checkpoints/dinov2_vitg14_reg4_pretrain.pth
+  dino_cfg: dinov2/configs/vitg14_reg_pretrain.yaml
+  dino_pca_components: 40
+  clip: ViT-B-16
+  clip_ckpt: checkpoints/CLIP-ViT-B-16/open_clip_model.safetensors
+  clip_batch_size: 16
+  sam: vit_h
+  sam_ckpt: checkpoints/sam_vit_h_4b8939.pth
+dara_gate:
+  enable_ray_gate: true
+  enable_projection_gate: true
+  tau_r: 0.2
+  tau_a: 0.01
+  kappa: 0.8
+support_filter:
+  gaussian_count_threshold: 400000
+  discard_ratio: 0.5
+graph:
+  knn_k: 32
+  sigma_d: 0.5
+feature_propagation:
+  enabled: true
+  alpha: 0.2
+  iterations: 2
+qsg_cut:
+  lambda: 4.0
+  query_modulation: true
+  reference_texts: [object, things, stuff, texture]
+evaluation:
+  lerf_annotations: dataset/lerf_ovs/label
+  localization_smooth: 5
+  mask_cutoff: 0
+  mask_threshold_method: otsu
+  silhouette_threshold: 0.7
+  sam_repetitions: 3
+  scannet_clip_source: opengaussian
+  scannet_text_features: assets/text_features.json
