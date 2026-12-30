@@ -41,6 +41,22 @@ python script/dara_paper.py evaluate \
 
 The commands assume that the required local scene assets and model files have already been placed according to the project configuration. Detailed private experiment records are maintained in the companion [little_paper repository](https://github.com/gegezong/little_paper).
 
+## Four maintained examples
+
+The user-facing workflows are collected under [`examples/`](examples/). They
+cover localization, target segmentation, Gaussian removal, and Gaussian
+recoloring while delegating implementation to the maintained project entrypoints.
+
+```bash
+examples/01_localization.sh logs/dara_demo/ramen/bundle logs/dara_demo/ramen/localization
+examples/02_segmentation.sh figurines "elephant toy"
+examples/03_removal.sh figurines "rubber duck"
+examples/04_recolor.sh figurines "toy elephant" red
+```
+
+See [`examples/README.md`](examples/README.md) for inputs, outputs, and the
+difference between benchmark 2D segmentation and target-Gaussian extraction.
+
 ## Dataset access
 
 DARA uses public scene collections and the corresponding reconstructed scene assets. Download the source data from the upstream projects, then place the extracted scene folders under the repository's dataset directory.
